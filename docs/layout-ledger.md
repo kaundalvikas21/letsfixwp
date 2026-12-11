@@ -10503,3 +10503,12 @@ The booking flow's `CopyButton` moved to `LeadForms.tsx` and is shared by both h
 Checked: `submitLead` with null, string, array, a 2001-character message and a valid lead; both forms in
 Chrome (handoff text carries "Sent from" and, on /wordpress-fix/critical-error/, "About: critical-error");
 header at 320, 359, 360 and 375. `npx tsc --noEmit`, `npm run check`, `npm run build` (99 routes) pass.
+
+## Deploy / strict brand gate behind a launch switch (Task 112)
+
+Task 111 made Netlify production run `build:prod`. The first production deploy after the merge failed
+on 28 unconfirmed values, and Netlify's production context is letsfixwp.netlify.app, the review URL the
+owner's design PDF points at. The owner chose "strict only at launch": `[context.production]` is gone,
+and the single build command runs `build:prod` only when `BRAND_STRICT=1` is set in Netlify's
+environment variables (scope it to Production at launch). Read by the shell, which sees Netlify's
+variables, because tsx does not pass them to `check-confirmed.ts`. Both branches checked with `sh`.
