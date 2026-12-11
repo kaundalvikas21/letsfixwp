@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ClientStories } from "@/components/sections/v4/ClientStories";
 import { Faq } from "@/components/sections/v4/Faq";
 import { FilmBand } from "@/components/sections/v4/FilmBand";
 import { FinalCta } from "@/components/sections/v4/FinalCta";
@@ -16,13 +15,16 @@ import { routes } from "@/config/routes";
 
 export const metadata: Metadata = {
   title: { absolute: "WordPress Emergency Fixes, Care Plans and Development" },
-  description: "WordPress site down, hacked or throwing errors? Pick your problem and book a fix, or chat with an engineer.",
+  description: "WordPress site down, hacked or throwing errors? Pick your problem and book a fix, or talk to an engineer.",
   alternates: { canonical: routes.home },
 };
 
 /**
  * Emergency-first, and every section is v4: who we work on, the break, the fix, the list of problems,
- * the result, the three ways to work with us, the guarantee, what clients say, how we work and the ask.
+ * the result, the three ways to work with us, the guarantee, how we work and the ask.
+ *
+ * `ClientStories` is off the page until real reviews exist (home redesign row 12); the section and its
+ * content file are untouched, so putting it back after `Guarantee` is one line.
  *
  * The order answers doubts where the visitor has them rather than telling the story in the order it
  * happens. Two moves, both argued in docs/layout-ledger.md under Task 55:
@@ -50,7 +52,6 @@ export default function Home() {
       <FilmBand />
       <Plans />
       <Guarantee />
-      <ClientStories />
       <Practices />
       <Faq />
       <FinalCta />

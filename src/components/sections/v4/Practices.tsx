@@ -33,7 +33,7 @@ export function Practices() {
     // narrowed to max-w-4xl, which pushed its left edge 128px inside the heading above and the one
     // below it. DESIGN.md's rule is that measure is capped on the text, never by shrinking the
     // container, so the copy carries its own ch cap below and the spine stays put.
-    <section aria-labelledby="practices" className="mx-auto max-w-page px-4 py-16 md:px-6 md:py-24">
+    <section aria-labelledby="practices" className="mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
       {/* `reveal-self` on the heading and not `reveal` on the section. `PracticeRows` renders a
           `Stagger`, which puts `reveal` on its own <ul>, and `.reveal > *` hides direct children:
           with both in place the five rows ran their ladder inside a <ul> the section had not

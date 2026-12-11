@@ -1,109 +1,133 @@
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { BookLink } from "@/components/Cta";
-import { hasScreen, Photo } from "@/components/Photo";
-import type { PhotoId } from "@/content/photos";
-import { FixRail } from "@/components/motion/interactions/FixRail";
-import { Screen } from "./Screen";
+import { StackCards } from "@/components/motion/interactions/StackCards";
+import { brand } from "@/config/brand";
 
-// Every "you get" line is a claim gated in brand.claims (src/config/brand.ts), or the note of what
-// changed that the v3 page already promises: a production deploy fails until the owner confirms each
-// one. No move is numbered (contract rule 6). Captures render the moment they exist; until then a
-// night frame stands in, chosen so the pan reuses nothing the hero or the error cards already show.
-const PANELS: {
-  verb: string;
-  happens: string;
-  gets: string;
-  capture?: string;
-  alt?: string;
-  standIn: PhotoId;
-}[] = [
+const { fixedPrice, backupFirst } = brand.claims;
+
+/**
+ * The five steps, in the owner's approved mockup wording. `log` is the right-hand panel of each card:
+ * a short illustrative log of that step, `aria-hidden` because it shows what the step looks like rather
+ * than saying anything the sentence beside it does not. They are sample lines, not a real job; replace
+ * them with real captures once `npm run capture` has a run to show (docs/image-todo.md).
+ *
+ * The price and backup wording rides on `brand.claims`, as it does in the hero: if the owner turns
+ * `fixedPrice` off the steps speak of a quote, and if `backupFirst` is off the backup step is not shown
+ * and the count says four.
+ */
+const ALL_STEPS = [
   {
-    verb: "Diagnose",
-    happens: "An engineer reproduces the error and reads the logs until the cause is named, not guessed.",
-    gets: "A fixed price, agreed before any work starts.",
-    capture: "/screens/critical-error-on-this-website.png",
-    alt: 'Before: the WordPress page reading "There has been a critical error on this website."',
-    standIn: "terminal",
+    title: "Diagnose",
+    text: "We find the cause from your logs and error screens before we touch anything.",
+    get: fixedPrice ? "A written diagnosis and a fixed price, before any work." : "A written diagnosis and a quote, before any work.",
+    log: { head: "$ tail wp-content/debug.log", lines: ["PHP Fatal error: Allowed memory size of", "134217728 bytes exhausted in", "wp-content/plugins/slider-pro/core.php:412"], end: "Cause found: slider-pro 3.2.1 after an update" },
   },
   {
-    verb: "Back up",
-    happens: "Files and database are copied in full before anything on the site is touched.",
-    gets: "A restore point taken before the first change.",
-    standIn: "racks",
+    title: "Back up",
+    claim: backupFirst,
+    text: "A full copy of your files and database, taken before any change.",
+    get: "A restore point we can roll back to at any moment.",
+    log: { head: "backup started", lines: ["files.tar.gz        2.1 GB   done", "database.sql         38 MB   done", "stored off-site     verified"], end: "Restore point ready" },
   },
   {
-    verb: "Repair",
-    happens: "We fix the cause rather than hiding the symptom, and leave the rest of the site alone.",
-    gets: "Your content, settings and design, as they were.",
-    standIn: "keys",
+    title: "Repair",
+    text: fixedPrice ? "We fix the cause at the price you agreed. Nothing extra without asking." : "We fix the cause. Nothing extra without asking.",
+    get: fixedPrice ? "The fault fixed at the agreed price, nothing added." : "The fault fixed, nothing added without asking.",
+    log: { head: "plugin rollback", lines: ["slider-pro      3.2.1  to  3.1.9", "memory_limit    128M   to  256M", "page cache      cleared"], end: "Site responding: 200 OK" },
   },
   {
-    verb: "Verify",
-    happens: "The home page, forms, logins and checkout are all tested before the job is called done.",
-    gets: "A note of what changed.",
-    capture: "/screens/restored.png",
-    alt: "After: the same WordPress site loading normally",
-    standIn: "workspace",
+    title: "Verify",
+    text: "We test the pages, forms and checkout your site depends on.",
+    get: "Proof that what earns you money works again.",
+    log: { head: "checks", lines: ["GET /            200   0.8s", "GET /shop/       200   1.1s", "GET /checkout/   200   test order passed"], end: "Contact form: message delivered" },
   },
   {
-    verb: "Harden",
-    happens: "Whatever let the fault in gets closed, and what was out of date gets updated.",
-    gets: "Our access removed when the work is done.",
-    standIn: "cables",
+    title: "Harden",
+    text: "We close what let it break and send you a written report.",
+    get: "A report of what broke, why, and what we closed.",
+    log: { head: "hardening", lines: ["14 plugins updated", "2 unused admin accounts removed", "minor auto-updates switched on"], end: "Report sent to you" },
   },
 ];
 
-// min-h so the row shares one baseline: the panels measured 431, 431, 455, 431, 431, and a rail of
-// unequal cards misaligns top and bottom by 12px as it moves past.
-const panel =
-  "flex shrink-0 flex-col rounded-[14px] border border-line bg-surface p-5 shadow-card md:min-h-[29rem] md:p-6 w-[84vw] max-w-[26rem] md:w-[26rem]";
-const sizes = "(min-width: 768px) 26rem, 84vw";
+const STEPS = ALL_STEPS.filter((s) => s.claim !== false);
+const COUNT = ["zero", "one", "two", "three", "four", "five"][STEPS.length] ?? String(STEPS.length);
 
 /**
- * Funnel stage two, the fix: the five moves on one line that walks sideways as the page scrolls
- * past it, and the ask on the heading's line.
- *
- * It was a pinned GSAP scene that converted 1528px of vertical scroll into the same sideways move.
- * The content is unchanged and so is the sideways move; what went is the scroll hijack. The section
- * is an ordinary block in the flow now, the page keeps scrolling vertically the whole way through
- * it, and the rail reads that scroll rather than taking it. FixRail holds the mapping.
+ * Funnel stage two, the fix (home redesign row 6), built to the approved mockup. Under 900px a numbered
+ * list going down with a rule joining the numbers; from 900px the stacking cards. Numbering is a logged
+ * deviation from contract rule 6, asked for by the owner.
  */
 export function FixPan() {
   return (
-    // Full width, so the rail can run off the right edge of the window rather than stopping at the
-    // 72rem container. Only the heading block is held to the spine.
-    <section aria-labelledby="the-fix" className="reveal py-16 md:py-24">
-      <div className="mx-auto flex max-w-page flex-col gap-6 px-4 md:flex-row md:items-end md:justify-between md:gap-10 md:px-6">
-        <h2
-          id="the-fix"
-          className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
-        >
-          Here is what we do next.
-        </h2>
-        {/* The ask was the last beat of the track, which meant reaching the end of the row to find
-            it. On the heading's line it is there from the first glance. */}
-        <BookLink location="home:fix-pan" className="btn-primary shrink-0" />
-      </div>
+    <section aria-labelledby="the-fix" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
+      <h2
+        id="the-fix"
+        className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
+      >
+        Here is what we do next.
+      </h2>
+      <p className="mt-3 max-w-[60ch] text-muted">The same {COUNT} steps on every job, in this order.</p>
 
-      <FixRail label="The five moves of a fix">
-        {PANELS.map((p) => (
-          <li key={p.verb} className={panel}>
-            {p.capture && hasScreen(p.capture) ? (
-              // The capture carries its own frame, so it is not boxed into an aspect ratio twice.
-              <Screen src={p.capture} alt={p.alt!} sizes={sizes} />
-            ) : (
-              <div className="aspect-[16/10] overflow-hidden rounded-[14px]">
-                <Photo id={p.standIn} decorative sizes={sizes} />
+      {/* Phones and tablets: the list. */}
+      <ol aria-label={`The ${COUNT} steps of a fix`} className="mt-8 grid gap-5 min-[900px]:hidden">
+        {STEPS.map((s, i) => {
+          const last = i === STEPS.length - 1;
+          return (
+            <li key={s.title} className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-4">
+              {!last && <span aria-hidden className="absolute top-[52px] -bottom-3.5 left-[22px] w-px bg-line-strong" />}
+              <span
+                aria-hidden
+                className={`grid size-11 place-items-center rounded-[14px] border font-display text-xl font-extrabold ${
+                  last ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-surface-2"
+                }`}
+              >
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="mt-2 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-1 text-[15px] text-muted">{s.text}</p>
               </div>
-            )}
-            <h3 className="mt-5 font-display text-2xl leading-tight font-extrabold tracking-[-0.04em]">{p.verb}</h3>
-            <p className="mt-2 text-muted">{p.happens}</p>
-            <p className="mt-4 text-[15px]">
-              <span className="text-muted">You get </span>
-              {p.gets}
-            </p>
-          </li>
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* 900px and up: the stack. */}
+      <StackCards label={`The ${COUNT} steps of a fix`}>
+        {STEPS.map((s, i) => (
+          <div key={s.title} className="contents">
+            <div className="flex items-center gap-3.5 border-b border-line">
+              <span aria-hidden className="min-w-4 font-display text-[22px] leading-none font-extrabold text-accent-text">
+                {i + 1}
+              </span>
+              <h3 className="font-display text-[22px] leading-none font-extrabold tracking-[-0.03em]">{s.title}</h3>
+            </div>
+            <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-8 pt-6">
+              <div>
+                <p className="max-w-[38ch] text-muted">{s.text}</p>
+                <p className="mt-4 flex items-start gap-2 text-[15px]">
+                  <ArrowRightIcon weight="bold" className="mt-0.5 size-[18px] shrink-0 text-accent-text" aria-hidden />
+                  <span>{s.get}</span>
+                </p>
+              </div>
+              <div aria-hidden className="overflow-hidden rounded-[14px] border border-line bg-bg px-[18px] py-4 font-mono text-[13px] leading-[1.75] text-muted">
+                <div className="truncate whitespace-pre font-medium text-text">{s.log.head}</div>
+                {s.log.lines.map((l) => (
+                  <div key={l} className="truncate whitespace-pre">
+                    {l}
+                  </div>
+                ))}
+                <div className="truncate whitespace-pre text-accent-text">{s.log.end}</div>
+              </div>
+            </div>
+          </div>
         ))}
-      </FixRail>
+      </StackCards>
+
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] text-muted">
+        <BookLink location="home:fix-pan" className="btn-primary" />
+        {fixedPrice && <span>You see the price before step 1 starts.</span>}
+      </div>
     </section>
   );
 }

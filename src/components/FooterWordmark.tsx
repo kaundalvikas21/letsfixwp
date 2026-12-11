@@ -36,7 +36,8 @@ export function FooterWordmark() {
   const pathname = usePathname();
   return (
     <Reveal key={pathname} as="div" direction="clip" duration={900} className="mt-12 overflow-hidden md:mt-20">
-      <span aria-hidden className="brand-wordmark">
+      {/* Headroom for the drop, which stands above the cap height and was being cut by the clip box. */}
+      <span aria-hidden className="brand-wordmark pt-[0.12em]">
         {/* The letters are a 36% mix of `--text`, and the drop was set to match at 40% ember. On this
             near-black page that much alpha takes the chroma out of it and what rendered was a dull
             maroon, which is a colour the site does not have. 70% keeps it recognisably the accent

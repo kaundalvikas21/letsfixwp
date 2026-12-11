@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   // indexed, so off production the directive goes on the page too. Inherited by every route.
   ...(IS_PRODUCTION_HOST ? {} : { robots: { index: false, follow: false } }),
   title: { default: `${brand.name}: WordPress fixes, care plans and development`, template: `%s | ${brand.name}` },
-  description: "Broken WordPress site? Pick your problem and book a fix, or chat with an engineer.",
+  description: "Broken WordPress site? Pick your problem and book a fix, or talk to an engineer.",
   openGraph: { ...sharedOpenGraph },
   twitter: { card: "summary_large_image" },
 };
@@ -192,7 +192,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: revealScript }} />
         <JsonLd data={organizationLd()} />
         <SiteShell>
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1} className="outline-none">{children}</main>
           <SiteFooter />
         </SiteShell>
       </body>

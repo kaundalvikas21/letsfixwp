@@ -1,6 +1,9 @@
+import { StarIcon } from "@phosphor-icons/react/ssr";
 import { BookLink, ChatButton } from "@/components/Cta";
+import { GuaranteeBadge } from "@/components/LeadForms";
+import { Ph } from "@/components/Placeholder";
 import { Photo } from "@/components/Photo";
-import { brand } from "@/config/brand";
+import { brand, unconfirmedBrandFields } from "@/config/brand";
 import { HeroRays } from "@/components/motion/interactions/HeroRays";
 import { HeroWords } from "./HeroWords";
 
@@ -13,6 +16,18 @@ const SUBTEXT =
   g && !g.placeholder
     ? `Show us the error. We find the cause, fix it safely, and guarantee the result for ${g.days} days.`
     : "Show us the error. We find the cause and fix it safely.";
+
+// Home redesign row 4: the proof line and the two badges under the buttons.
+const PROOF = [
+  brand.claims.fixedPrice && "Fixed price agreed first",
+  brand.claims.backupFirst && "Backup before any change",
+  // Bracketed while the guarantee is a placeholder, so `Ph` marks it like every other unconfirmed value.
+  g && (g.placeholder ? `[${g.days}-day guarantee]` : `${g.days}-day guarantee`),
+].filter(Boolean) as string[];
+
+// The "sites fixed" slot shows the number only once the owner has confirmed it; until then the mockup's
+// dashed placeholder, so a made-up count never reads as a real one.
+const sitesConfirmed = !unconfirmedBrandFields.some((f) => f.startsWith("stat: how many WordPress sites"));
 
 /**
  * v4 home hero: kinetic type over a night photograph that bleeds off the right edge.
@@ -83,6 +98,28 @@ export function Hero() {
             <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <BookLink location="home:hero" className="btn-primary w-full sm:w-auto" />
               <ChatButton location="home:hero" className="btn-secondary w-full sm:w-auto" />
+            </div>
+            {PROOF.length > 0 && (
+              <p className="mt-4 flex flex-wrap gap-x-2.5 gap-y-1 text-[15px]">
+                {PROOF.map((p, i) => (
+                  <span key={p}>
+                    {/* A middle dot between clauses: punctuation, in the one accent. */}
+                    {i > 0 && <span aria-hidden className="mr-2.5 font-bold text-accent-text">·</span>}
+                    <Ph text={p} />
+                  </span>
+                ))}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-2">
+              <GuaranteeBadge />
+              <span
+                className={`inline-flex min-h-10 items-center gap-2 rounded-[14px] border border-line-strong bg-surface px-3 text-sm font-medium whitespace-nowrap ${
+                  sitesConfirmed ? "" : "border-dashed text-muted"
+                }`}
+              >
+                <StarIcon weight="duotone" className="size-[18px] shrink-0 text-accent-text" aria-hidden />
+                {sitesConfirmed ? `${brand.stats.sitesRecovered.toLocaleString("en-IN")}+ sites fixed` : <Ph text="[number] sites fixed" />}
+              </span>
             </div>
           </div>
         </div>

@@ -13,7 +13,7 @@ import { ContactTabs } from "./ContactTabs";
 
 export const metadata: Metadata = {
   title: "Contact and Emergency Ticket",
-  description: "Book a WordPress fix, ask for a project quote, or chat with an engineer. Tell us what is wrong and which site it is on.",
+  description: "Book a WordPress fix, ask for a project quote, or talk to an engineer. Tell us what is wrong and which site it is on.",
   alternates: { canonical: routes.contact },
 };
 

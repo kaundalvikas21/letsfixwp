@@ -33,7 +33,7 @@ const ID = "what-a-fix-looks-like" as const;
  */
 export function FilmBand() {
   return (
-    <section aria-labelledby="watch-a-fix" className="mx-auto max-w-page px-4 py-16 md:px-6 md:py-24">
+    <section aria-labelledby="watch-a-fix" className="mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
       {/* No `reveal` on the section: the `Stagger` below already emits one, and `.reveal > *`
           hides direct children, so the heading and its line were travelling inside a wrapper that
           was travelling too, for twice the distance the token sets. The Stagger owns the words and

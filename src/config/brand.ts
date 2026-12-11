@@ -62,6 +62,31 @@ const input = {
   // { days, summary } to publish LetsFixWP's real guarantee, or null for none.
   // Never the old business's guarantee in legacyFacts below: it is not this company's promise.
   guarantee: confirm("guarantee: LetsFixWP's own guarantee (days and a one-sentence summary), or null for none", { days: 14, summary: "Placeholder: one sentence on what the guarantee covers and how to claim it.", placeholder: true } as Guarantee | null),
+  // How a visitor reaches a person (home redesign, rows 3, 5 and 10). Placeholders in brackets render in dev
+  // and preview so the header, the bottom bar and the chat form can be reviewed; a production deploy fails
+  // until each is replaced. Numbers in international format, e.g. "+91 98765 43210".
+  // The chat form and the free check box do not deliver anywhere yet (src/app/contact/actions.ts): confirm
+  // the reply times only once a request actually reaches an inbox.
+  contact: {
+    phone: confirm("phone number for calls, international format", "+91 [phone]"),
+    whatsapp: confirm("WhatsApp number, international format", "+91 [WhatsApp]"),
+    hours: confirm("support hours, e.g. Mon to Sat, 9am to 9pm IST", "[support hours]"),
+    chatReply: confirm("how soon an engineer replies to a chat request, e.g. 15 minutes", "[time]"),
+    fixStart: confirm("how soon a one-time fix or cleanup starts once the price is agreed, e.g. 2 hours", "[time]"),
+    checkReply: confirm("how soon a free site check gets its reply, e.g. 24 hours", "[X hours]"),
+  },
+  // Placeholders the home comparison table shows until src/content/pricing.ts has real prices (INR and USD)
+  // and the care plan's backup schedule is decided.
+  // Whether submitLead (src/app/contact/actions.ts) delivers the chat card and the free check to a real
+  // inbox. false = it does not yet, so the thank-you step hands the request over through the visitor's own
+  // email app, the way booking does, and never promises a call nobody was told about. Wire delivery in
+  // submitLead first, then set this to plain true.
+  leadsDelivered: confirm("chat requests and free checks reach an inbox (wire delivery in submitLead, then set true)", false),
+  plansPending: confirm("prices per option in INR and USD in src/content/pricing.ts; set to false once they are in", true),
+  careBackupPeriod: confirm("how often a care plan backs a site up off-site, e.g. day", "[period]"),
+  // The column the home comparison table marks "Most chosen". A claim about what customers pick, so it waits
+  // on the owner like every other claim. null for no mark.
+  mostChosen: confirm("plan marked Most chosen on the home page", "emergency" as "emergency" | "malware-removal" | "care-plans" | null),
   legacy: {
     // Confirmed false by the owner on 2026-10-07: letsfixwp.com is a different business from fixmywp.com, which
     // is still live and trading. Nothing belonging to that company may appear here. The branch below is dead as
@@ -133,6 +158,18 @@ export const brand = {
     accessRemoved: v(input.claims.accessRemoved),
     checkTurnaround: v(input.claims.checkTurnaround),
   },
+  contact: {
+    phone: v(input.contact.phone),
+    whatsapp: v(input.contact.whatsapp),
+    hours: v(input.contact.hours),
+    chatReply: v(input.contact.chatReply),
+    fixStart: v(input.contact.fixStart),
+    checkReply: v(input.contact.checkReply),
+  },
+  leadsDelivered: v(input.leadsDelivered),
+  plansPending: v(input.plansPending),
+  careBackupPeriod: v(input.careBackupPeriod),
+  mostChosen: v(input.mostChosen),
   legacy: { enabled: legacyEnabled, facts: legacyEnabled ? legacyFacts : null },
 } as const;
 
@@ -146,4 +183,8 @@ export const brand = {
  * prerendered pages: everything that goes through `pageMetadata`, which is every service, guide,
  * city and comparison page.
  */
+/** `tel:` and WhatsApp links from the numbers above, digits only. */
+export const telHref = (n: string) => `tel:+${n.replace(/\D/g, "")}`;
+export const whatsappHref = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+
 export const sharedOpenGraph = { siteName: brand.name, type: "website", locale: "en_IN" } as const;

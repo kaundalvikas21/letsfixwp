@@ -6,6 +6,9 @@ import { servicePhotos } from "@/content/photos";
 import { HUB_LABELS, nodeByPath, routes } from "@/config/routes";
 import { urgencyIcon } from "@/components/templates/parts";
 import { TileGrid, type Tile } from "@/components/motion/interactions/TileGrid";
+import { FreeCheckForm } from "@/components/LeadForms";
+import { Ph } from "@/components/Placeholder";
+import { brand } from "@/config/brand";
 
 const keyOf = (r: { serviceSlug: string; guideSlug?: string }) => `${r.serviceSlug}:${r.guideSlug ?? ""}`;
 
@@ -124,14 +127,26 @@ const categories = [...new Set(ordered.map((t) => t.category))];
  */
 export function ProblemTiles() {
   return (
-    <section aria-labelledby="pick-your-problem" className="reveal mx-auto max-w-page px-4 py-16 md:px-6 md:py-24">
+    <section aria-labelledby="pick-your-problem" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
       <h2
         id="pick-your-problem"
         className="max-w-[18ch] font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
       >
         Pick your problem. We take it from there.
       </h2>
+      <p className="mt-3 max-w-[60ch] text-muted">Each card opens the fix for that exact error.</p>
       <TileGrid tiles={ordered} categories={categories} />
+
+      {/* Home redesign row 7: a box in the page, not a popup, for whoever cannot find their tile. */}
+      <div className="mt-4 grid gap-5 rounded-[14px] border border-line-strong bg-accent-tint p-6 shadow-card min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] min-[900px]:items-center min-[900px]:px-8 min-[900px]:py-7">
+        <div>
+          <h3 className="font-display text-[26px] leading-[1.1] font-extrabold tracking-[-0.03em]">Not sure what&apos;s wrong?</h3>
+          <p className="mt-2 text-muted">Tell us what you see. We&apos;ll check it and reply within <Ph text={brand.contact.checkReply} />.</p>
+        </div>
+        <div>
+          <FreeCheckForm />
+        </div>
+      </div>
     </section>
   );
 }

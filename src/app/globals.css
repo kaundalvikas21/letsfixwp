@@ -90,13 +90,12 @@
      with data-action-bar on every route that has one, so /contact/, which has none, keeps neither the
      bottom padding nor the deeper scroll padding and gains no dead space on a phone. The header itself
      never unmounts, so the reservation holds steady while the mega menu is open. */
-  @media (width < 48rem) {
-    html:has(header[data-action-bar]) {
-      scroll-padding-bottom: 6.5rem;
-    }
-    body:has(header[data-action-bar]) {
-      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
-    }
+  /* Every width since the bar became the desktop CTA too (home redesign row 10). */
+  html:has(header[data-action-bar]) {
+    scroll-padding-bottom: 6.5rem;
+  }
+  body:has(header[data-action-bar]) {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
   }
   body {
     /* So a `full-bleed` band, which is 100vw wide, cannot raise a horizontal scrollbar of its own
@@ -557,34 +556,6 @@
        of marketing copy managed to render as a blank strip on every desktop visit without JS. With
        the fallback the words are solid ember until the photograph exists to fill them. */
     fill: url(#guarantee-photo) var(--accent);
-  }
-}
-
-/* The guarantee words, with a real photograph showing through them.
-   background-blend-mode does not apply once a background is clipped to text in Chromium, so the
-   luminance floor is a flat ember veil layered over the photograph instead: at 0.72 the darkest
-   possible letter pixel still measures 3.56:1 on --bg, above the 3:1 that large text needs, while the
-   brightest measures 8.37:1. Browsers that cannot clip a background to text keep the solid fill. */
-@utility guarantee-mask {
-  color: var(--accent);
-  /* From md up only: on a phone this is a 76KB download behind three words, and the solid ember fill
-     below is the same state a browser without background-clip already gets. */
-  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-    @media (width >= 48rem) {
-    background-image: linear-gradient(rgb(255 90 54 / 0.72), rgb(255 90 54 / 0.72)),
-      url("/site_images/services/cables.jpg");
-    background-size: cover;
-    background-position: center;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    background-image: none;
-    color: var(--accent);
-    -webkit-text-fill-color: var(--accent);
   }
 }
 
