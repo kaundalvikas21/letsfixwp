@@ -30,19 +30,18 @@
 #
 # `command` runs the repo's own build, not a bare `next build`: it wraps check-confirmed.ts (warns
 # on unconfirmed brand values) and route-test.ts (fails if a SITEMAP node has no built route).
-# Without VERCEL_ENV or BRAND_STRICT, the brand gate warns rather than throws, which is what a
-# staging deploy wants. `npm run build:prod` is the strict version, and `[context.production]` below runs it.
+# The brand gate warns by default, which is what this site needs while letsfixwp.netlify.app is the
+# review URL with placeholders still on it. Set BRAND_STRICT=1 in Netlify's environment variables at
+# launch (scope it to Production) and the build switches to `npm run build:prod`, where an unconfirmed
+# brand value (a [phone], a [price], a placeholder guarantee) fails the deploy instead of going live.
+#
+# The switch is read here, by the shell, on purpose. The shell sees Netlify's variables (that is how
+# DEPLOY_PRIME_URL arrives), but tsx does not pass the environment on to check-confirmed.ts, so the
+# script's own BRAND_STRICT check never fires; the --strict flag in `build:prod` is what holds.
 
 [build]
-  command = "echo \"NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-$DEPLOY_PRIME_URL}\" > .env.production.local && npm run build"
+  command = "echo \"NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-$DEPLOY_PRIME_URL}\" > .env.production.local && if [ \"$BRAND_STRICT\" = 1 ]; then npm run build:prod; else npm run build; fi"
   publish = ".next"
-
-# Production runs the strict build: an unconfirmed brand value (a [phone], a [price], a placeholder
-# guarantee) fails the deploy instead of going live. `BRAND_STRICT` in the Netlify UI cannot do this,
-# because tsx does not pass the environment through to check-confirmed.ts; the --strict flag in
-# `build:prod` is the only switch that holds. Deploy previews and branch deploys keep the warning build.
-[context.production]
-  command = "echo \"NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-$DEPLOY_PRIME_URL}\" > .env.production.local && npm run build:prod"
 
 [build.environment]
   NODE_VERSION = "22"
