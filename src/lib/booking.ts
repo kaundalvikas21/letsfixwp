@@ -1,5 +1,5 @@
 import { brand } from "@/config/brand";
-import type { Booking } from "@/app/contact/booking-schema";
+import type { Booking, Lead } from "@/app/contact/booking-schema";
 
 /**
  * What happens after a ticket is confirmed. One adapter so a provider can be plugged in without touching the
@@ -35,6 +35,40 @@ export function bookingText(b: Booking, serviceTitle: string): string {
   );
 }
 
+/** A chat request or free check as plain text, for the email handoff while leads are not delivered. */
+export function leadText(l: Lead): string {
+  // The WhatsApp tick is only on the chat card, so only a chat request says which app to use.
+  const phone = l.whatsapp && l.kind === "chat" ? `${l.phone} (WhatsApp)` : l.phone;
+  return (
+    `${l.kind === "check" ? "Free site check" : "Chat request"}\n\n` +
+    line("About", l.topic) +
+    line("Sent from", l.page) +
+    line("Site", l.siteUrl) +
+    line("Name", l.name) +
+    line("Phone", l.phone && phone) +
+    line("Email", l.email) +
+    (l.message ? `\n${l.message}\n` : "")
+  );
+}
+
+/** The email app, or the text to copy while no support address is confirmed. Shared by both handoffs. */
+function mailOrCopy(subject: string, text: string, what: string): Handoff {
+  if (brand.email.includes("{{"))
+    return { kind: "copy", label: `Copy the ${what}`, text, note: "Copy this and send it to us. A support address goes here once the owner confirms one." };
+  return {
+    kind: "email",
+    label: `Send the ${what}`,
+    href: `mailto:${brand.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`,
+    note: `This opens your email app with the ${what} filled in. Send it and an engineer picks it up.`,
+  };
+}
+
+/** How a chat request or free check reaches a person while submitLead delivers nothing (brand.leadsDelivered). */
+export function leadHandoff(l: Lead): Handoff {
+  const subject = l.kind === "check" ? `Free site check: ${l.siteUrl}` : `Chat request${l.topic ? `: ${l.topic}` : ""}`;
+  return mailOrCopy(subject, leadText(l), "request");
+}
+
 export function getHandoff(b: Booking, serviceTitle: string): Handoff {
   const subject = b.type === "project" ? "Project enquiry" : b.type === "check" ? "Free site check" : `Emergency ticket: ${serviceTitle || b.siteUrl}`;
 
@@ -47,18 +81,6 @@ export function getHandoff(b: Booking, serviceTitle: string): Handoff {
     case "cal":
       throw new Error('booking: brand.bookingProvider is "cal" but no Cal.com link is configured yet');
     default:
-      if (brand.email.includes("{{"))
-        return {
-          kind: "copy",
-          label: "Copy the ticket",
-          text: bookingText(b, serviceTitle),
-          note: "Copy this and send it to us. A support address goes here once the owner confirms one.",
-        };
-      return {
-        kind: "email",
-        label: "Send the ticket",
-        href: `mailto:${brand.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bookingText(b, serviceTitle))}`,
-        note: "This opens your email app with the ticket filled in. Send it and an engineer picks it up.",
-      };
+      return mailOrCopy(subject, bookingText(b, serviceTitle), "ticket");
   }
 }

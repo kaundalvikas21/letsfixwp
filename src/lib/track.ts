@@ -6,6 +6,9 @@ type Events = {
   cta_plans_click: CtaProps;
   cta_quote_click: CtaProps;
   cta_check_click: CtaProps;
+  contact_call_click: CtaProps;
+  contact_whatsapp_click: CtaProps;
+  lead_submit: { kind: "chat" | "check" };
   problem_search: { query: string };
   booking_step: { step: string };
   booking_complete: Record<string, never>;

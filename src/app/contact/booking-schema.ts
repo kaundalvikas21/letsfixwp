@@ -28,7 +28,7 @@ export const bookingSchema = z
     // A site address is what we work on, so a fix and a check both need one. A project may not have a site yet.
     if (b.type !== "project") {
       if (!b.siteUrl) need("siteUrl", "Enter your site address");
-      else if (!/^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i.test(b.siteUrl)) need("siteUrl", "Enter your site address, like example.com");
+      else if (!siteUrlPattern.test(b.siteUrl)) need("siteUrl", "Enter your site address, like example.com");
     }
     // An emergency ticket needs to say what is wrong: either a chosen problem or a description.
     if (b.type === "fix" && !b.service && b.description.length < 10) need("description", "Tell us what the site is doing, in a sentence");
@@ -93,3 +93,55 @@ export function validateScreen(b: Booking, fields: readonly BookingField[]): Par
 
 /** sessionStorage key: Back, a reload or a bumped tab must never lose what was typed. */
 export const DRAFT_KEY = "booking-draft";
+
+/**
+ * The two short forms on the home page: the chat request card (name, mobile, email, what is wrong) and the
+ * free check box (site address and mobile). One schema, because they are the same request with different
+ * fields asked for, and the Server Action validates whichever one arrives.
+ */
+const digits = (s: string) => s.replace(/\D/g, "").length;
+export const siteUrlPattern = /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i;
+
+/** The longest each typed field may be: the schema enforces these and the inputs take them as maxLength. */
+export const leadMax = { name: 120, phone: 40, email: 254, siteUrl: 300, message: 2000 } as const;
+const capped = (n: number) => z.string().trim().max(n, `Keep this under ${n} characters`);
+
+export const leadSchema = z
+  .object({
+    kind: z.enum(["chat", "check"]),
+    name: capped(leadMax.name),
+    phone: capped(leadMax.phone),
+    whatsapp: z.boolean(),
+    email: capped(leadMax.email),
+    siteUrl: capped(leadMax.siteUrl),
+    message: capped(leadMax.message),
+    // Where the request came from, so an engineer knows what was asked about: the page path and the
+    // service or problem the button named. Filled by the form, never typed by the visitor.
+    page: z.string().trim().max(300).default(""),
+    topic: z.string().trim().max(120).default(""),
+  })
+  .superRefine((l, ctx) => {
+    const need = (path: keyof typeof l, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+    if (digits(l.phone) < 8 || digits(l.phone) > 15) need("phone", "Enter your mobile number with the country code");
+    if (l.kind === "chat") {
+      if (!l.name) need("name", "Enter your name");
+      if (!z.email().safeParse(l.email).success) need("email", "Enter a valid email address");
+    }
+    if (l.kind === "check" && !siteUrlPattern.test(l.siteUrl)) need("siteUrl", "Enter your site address, like example.com");
+  });
+
+export type Lead = z.infer<typeof leadSchema>;
+
+export type LeadField = keyof Lead;
+
+/** Field errors for a lead, keyed by field. Empty when it is valid. */
+export function leadErrors(input: unknown): Partial<Record<LeadField, string>> {
+  const res = leadSchema.safeParse(input);
+  const out: Partial<Record<LeadField, string>> = {};
+  if (!res.success)
+    for (const issue of res.error.issues) {
+      const f = issue.path[0] as LeadField;
+      if (f && !out[f]) out[f] = issue.message;
+    }
+  return out;
+}

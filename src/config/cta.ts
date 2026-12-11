@@ -4,10 +4,10 @@ import type { Intent } from "./sitemap";
 // Targets come from routes.ts: BOOK = routes.book, PLANS = routes.plans, QUOTE = routes.quote, CHECK = routes.check.
 export const CTA = {
   BOOK: "Fix my site",
-  CHAT: "Chat with an engineer",
+  CHAT: "Talk to an engineer",
   PLANS: "See plans",
   QUOTE: "Get a quote",
-  CHECK: "Get a free site check",
+  CHECK: "Get a free check",
 } as const;
 
 export type CtaIntent = "BOOK" | "PLANS" | "QUOTE";

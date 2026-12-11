@@ -84,7 +84,7 @@ export function Wordmark({ dropClass }: { dropClass?: string }) {
             // ending at the 0.53em x-height. The drop starts where that dot starts and runs 0.05em
             // taller, which is the one liberty it takes, and is centred on the 0.235em advance of
             // the stem it stands over.
-            className={cn("absolute bottom-[0.575em] left-[0.038em] w-[0.16em] fill-accent", dropClass)}
+            className={cn("absolute bottom-[0.575em] -left-[0.0025em] w-[0.24em] fill-accent", dropClass)}
           >
             <path d={DROP_D} />
           </svg>

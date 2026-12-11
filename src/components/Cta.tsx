@@ -1,10 +1,11 @@
 "use client";
 
 import type { Icon } from "@phosphor-icons/react";
-import { ChatCircleTextIcon, ListChecksIcon, MagnifyingGlassIcon, ReceiptIcon, WrenchIcon } from "@phosphor-icons/react/ssr";
+import { ChatCircleTextIcon, ListChecksIcon, MagnifyingGlassIcon, PhoneIcon, ReceiptIcon, WhatsappLogoIcon, WrenchIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useChat } from "@/components/chat/ChatProvider";
+import { brand, telHref, whatsappHref } from "@/config/brand";
 import { CTA, type CtaIntent } from "@/config/cta";
 import { routes } from "@/config/routes";
 import { track } from "@/lib/track";
@@ -121,6 +122,38 @@ export function ChatButton({ location, service, className, onClick, icon }: Loc 
       {CTA.CHAT}
       {markFor("CHAT", icon)}
     </button>
+  );
+}
+
+/**
+ * The two direct channels: WhatsApp and a phone call. Channels rather than intents, so they are named by
+ * the channel and carry no CTA label. The words are always in the DOM; `labelClass` can make them
+ * `sr-only` at a width where only the icon fits, so the link keeps its name either way.
+ */
+type Channel = { location: string; className?: string; labelClass?: string };
+
+export function WhatsAppLink({ location, className, labelClass }: Channel) {
+  return (
+    <a
+      href={whatsappHref(brand.contact.whatsapp)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      onClick={() => track("contact_whatsapp_click", { location })}
+    >
+      <WhatsappLogoIcon weight="duotone" className="size-5 shrink-0" aria-hidden />
+      <span className={labelClass}>WhatsApp</span>
+    </a>
+  );
+}
+
+/** `number` prints the number itself, which is what the desktop header shows; otherwise the word "Call". */
+export function CallLink({ location, className, labelClass, number }: Channel & { number?: boolean }) {
+  return (
+    <a href={telHref(brand.contact.phone)} className={className} onClick={() => track("contact_call_click", { location })}>
+      <PhoneIcon weight="duotone" className="size-5 shrink-0" aria-hidden />
+      <span className={labelClass}>{number ? brand.contact.phone : "Call"}</span>
+    </a>
   );
 }
 

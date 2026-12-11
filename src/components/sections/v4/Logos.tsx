@@ -44,12 +44,12 @@ const logos = LOGOS.map((icon) => (
  * what a trust strip's heading is for. It is still a real h2, so the row has a name in the outline
  * rather than being eight unexplained pictures.
  *
- * Shorter vertical rhythm than a full section (py-10/14 rather than py-16/24), because this reads as
+ * Shorter vertical rhythm than a full section (py-8/10 rather than py-12/16), because this reads as
  * attached to the hero above it rather than as the page's second idea.
  */
 export function Logos() {
   return (
-    <section aria-labelledby="repair-sites-on" className="reveal mx-auto max-w-page px-4 py-10 md:px-6 md:py-14">
+    <section aria-labelledby="repair-sites-on" className="reveal mx-auto max-w-page px-4 py-8 md:px-6 md:py-10">
       <h2 id="repair-sites-on" className="text-center text-base font-medium text-muted">
         We repair sites running on
       </h2>

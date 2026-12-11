@@ -58,7 +58,7 @@ export function Faq() {
           `display: none` child of a `reveal` container is watched and never intersects, so it sits
           in the observer for the life of the page without ever animating. */}
       <JsonLd data={faqLd(groups.flatMap((g) => g.faqs))} />
-      <section aria-labelledby="faq" className="reveal mx-auto max-w-page px-4 py-16 md:px-6 md:py-24">
+      <section aria-labelledby="faq" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
         <h2
           id="faq"
           className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"

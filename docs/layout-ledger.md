@@ -10264,3 +10264,242 @@ When it arrives it is clear of the hero's buttons at both sizes.
 it showing.
 
 **Not run:** no pass on a physical iOS device.
+
+## v4 / the stat strips lose their edge exceptions (Task 105)
+
+The owner, with a screenshot of the About strip and an arrow at the left of `500+`: the first count has
+no left spacing, the other three do, make it match.
+
+### What changed
+
+Three strips carried `first:pl-0 last:pr-0` on top of their cell padding, so the outermost cells had a
+gutter on one side only. The intent was that the first numeral align optically with the page spine, the
+same left edge as the headings above it. That reasoning holds for a bare numeral on a bare background.
+It stops holding on the About strip, where each cell is a `HoverFill` and the hover state paints a box
+around the text: against a painted edge, zero padding reads as a missing gutter, not as alignment.
+
+The pair is gone from all three. Only the shared padding is left, so every cell is inset equally on both
+sides.
+
+| File | Was | Now |
+| --- | --- | --- |
+| `src/app/about/page.tsx` | `lg:px-6 lg:first:pl-0 lg:last:pr-0` | `lg:px-6` |
+| `src/app/guides/page.tsx` | `sm:px-5 sm:first:pl-0 sm:last:pr-0` | `sm:px-5` |
+| `src/components/templates/CityTemplates.tsx` | `sm:px-5 sm:first:pl-0 sm:last:pr-0` | `sm:px-5` |
+
+Guides and the city hub were changed with About rather than after it: the three are the same instrument
+in three sizes, and leaving two of them flush would have made the exception look like a bug on those
+pages instead of a decision on this one.
+
+Accepted and deliberate: `500+` no longer lines up with the spine. The owner asked for the gutter.
+
+### Measurements
+
+Computed `padding-left` / `padding-right` per cell, in a real browser.
+
+| Page | Width | Cells | Padding |
+| --- | --- | --- | --- |
+| `/about/` | 1440 | 4 | 24px / 24px on all four |
+| `/guides/` | 1440 | 3 | 20px / 20px on all three |
+| `/wordpress-development/cities/` | 1440 | 2 | 20px / 20px on both |
+| `/about/` | below `lg` | 4 | 0 / 0 on all four, unchanged: the cells stack full width |
+
+### Checks
+
+`tsc` 0, `eslint` 0, content check ok, motion check clean, build 99 routes, route test ok.
+
+## v4 / the About strip is two across on a phone (Task 106)
+
+The owner, from a phone, on the strip Task 105 had just evened out: the counts should sit two to a
+row with the same left and right spacing they have on desktop, not stacked one per row.
+
+### What changed
+
+The strip was one column below `sm`, two from `sm`, four from `lg`, and it only took horizontal
+padding at `lg`. So on a phone it was four numerals down the page, each flush to the page gutter,
+with nothing beside any of them. Four counts in a single column is a list; the thing that makes this
+an instrument is reading one figure against another, which needs a neighbour.
+
+| | Was | Now |
+| --- | --- | --- |
+| Strip | `grid border-t sm:grid-cols-2 lg:grid-cols-4 lg:divide-x` | `grid grid-cols-2 border-t lg:grid-cols-4 lg:divide-x` |
+| Cell | `border-b py-5 lg:border-b-0 lg:px-6` | `border-b px-4 py-5 max-lg:even:border-l lg:border-b-0 lg:px-6` |
+
+Two columns now start at the narrowest width rather than at `sm`, and `px-4` runs from the base up,
+stepping to `px-6` at `lg`. `px-4` and not `px-6`: the cell is 171.5px wide at 375, and 24px a side
+would leave 123px for a 36px numeral and a two-line label.
+
+### The column rule is not `divide-x`
+
+`divide-x` borders the inline end of every child but the last. In a four-across row that draws the
+three dividers you want. In a two-across grid it also borders the third cell, which is the first
+cell of the second row, so the line lands on the strip's own left edge with nothing to its left.
+`max-lg:even:border-l` instead borders the left of the right-hand column only, which is correct in a
+two-column grid at any number of rows.
+
+The `max-lg:` cap is load-bearing and was found by measuring, not by reading. Unscoped,
+`even:border-l` survives into `lg`, where `divide-x` has already put a border on the *end* of cells
+1-3: cells 2 and 4 then carry a left border against a neighbour's right border, and two of the three
+desktop dividers render at 2px while the middle one stays at 1px.
+
+### Measurements
+
+Computed per cell, in a real browser, after the cap was added.
+
+| Width | Columns | Padding | Vertical rules | Horizontal rules |
+| --- | --- | --- | --- | --- |
+| 375 | 2 (171.5px each) | 16px / 16px | 1px, on cells 2 and 4 only | 1px under each row |
+| 768 | 2 | 16px / 16px | 1px, on cells 2 and 4 only | 1px under each row |
+| 1440 | 4 | 24px / 24px | 1px, on cells 1-3 end edges, none doubled | none |
+
+At 375 the widest numeral, `500+`, measures 81px in a 140px box, and the document does not scroll
+horizontally at any of the three widths.
+
+### Checks
+
+`tsc` 0, `eslint` 0, content check ok, motion check clean, build 99 routes, route test ok.
+
+**Not run:** no axe pass on this strip, and no pass on a physical device.
+
+
+## v4 / the home redesign from the owner's design-changes PDF (Task 107)
+
+Source: `LetsFixWP homepage - design changes.pdf`, rows 1 to 13, built from the approved mockup
+artifact. Defaults the owner accepted by saying "implement": stacking cards for the steps on
+desktop, two CTA labels, tighter section rhythm, the three plan names, `confirm()` placeholders.
+
+| Row | What changed | Where |
+| --- | --- | --- |
+| 1 | Nav wordmark 20px to 30px at every width (1.5x); the drop grew from 0.16em to 0.24em | `NavBar.tsx`, `Logo.tsx` |
+| 2 | Search placeholder "Search your WordPress error, e.g. white screen"; last result always "Can't find it? Tell an engineer" (opens the chat card); trigger visible on phones as the icon | `CommandPalette.tsx` |
+| 3 | Phone number (xl) and WhatsApp (lg) beside BOOK; phone, WhatsApp and support hours are new `confirm()` fields | `NavBar.tsx`, `Cta.tsx`, `brand.ts` |
+| 4 | Proof line under the hero buttons, built from gated claims; guarantee and "sites fixed" badges | `Hero.tsx` |
+| 5 | "Chat is not available" replaced by the chat request card and its thank-you state; `submitLead` Server Action, `leadSchema` shared with the client | `ChatProvider.tsx`, `LeadForms.tsx`, `actions.ts`, `booking-schema.ts` |
+| 6 | Sideways rail removed; numbered list on phones, stacking cards from md (`StackCards`, no Lenis); each covered card keeps its title strip in view; reduced motion gets a static list | `FixPan.tsx`, `StackCards.tsx`, `FixRail.tsx` deleted |
+| 7 | "Not sure what's wrong?" box under the grid: site address and mobile, reply time is `claims.checkTurnaround` | `ProblemTiles.tsx`, `LeadForms.tsx` |
+| 8 | Copy beside the comparison, "Fixed, not rebuilt.", both CTAs, labels under the frame; the 70% scroll zoom removed | `Restored.tsx`, `ZoomImage.tsx` deleted |
+| 9 | Comparison table from md, stacked cards below; rows from WAYS, service deliverables, `brand.contact.fixStart` and the guarantee; "Most chosen" is `brand.mostChosen`, a `confirm()` claim | `Plans.tsx` |
+| 10 | The bottom action bar runs at every width with "Site down? Fixed price before we start."; floating chat launcher and StickyCTA quote pill removed | `NavBar.tsx`, `ChatProvider.tsx`, `SiteShell.tsx`, `globals.css` |
+| 11 | Guarantee badge in the hero, the table and the booking confirm step | `LeadForms.tsx` (`GuaranteeBadge`), `BookingFlow.tsx` |
+| 12 | `ClientStories` off the home page | `page.tsx` |
+| 13 | `CTA.CHAT` is "Talk to an engineer", `CTA.CHECK` is "Get a free check"; home sections at `py-12 md:py-16` (Logos `py-8 md:py-10`, FinalCta `py-16 md:py-24`) | `cta.ts`, section files |
+
+### Deviations, logged
+
+- **Contract rule 6, numbered steps.** The owner's PDF asks for a numbered row. The numbers are
+  drawn and `aria-hidden`; the `<ol>` carries the order for assistive tech.
+- **Hero text count.** The proof line and two badges take the hero past four text elements.
+- **MASTER rhythm.** 48/64 on the home page instead of 64/96, at the owner's request.
+- **Prices.** `pricing.ts` is still all null, so the price row says "Fixed price, agreed before we
+  start" (a gated claim) rather than a placeholder number. INR and USD side by side needs a type
+  change in `pricing.ts`; not done until there are prices to show.
+
+### Not done
+
+- The chat card and the free check do not deliver anywhere yet (`submitLead` has the same
+  `ponytail:` note as `submitBooking`). `brand.contact.chatReply` must stay unconfirmed until they do.
+- The before and after slider needs `public/screens/restored.png` (`npm run capture`); until then
+  the lit stand-in frame shows.
+- No 640px avatar for WhatsApp or chat profiles; the 180px touch icon is the nearest asset.
+- `StickyCTA` is no longer mounted anywhere; the primitive stays in the motion barrel.
+
+### Checks
+
+`tsc` 0, content check ok, motion check ok, build 99 routes, route test ok. Seen in a browser at
+1440 and 500 (Chrome's minimum window): header, hero, steps, free check (validation and success),
+plans table and cards, chat card (validation and thank-you), bottom bar.
+
+**Not run:** axe, a physical device, 768 and 1024.
+
+## v4 / the home page matched to the approved mockup, with the owner's keeps (Task 108)
+
+Second pass on Task 107: the owner asked for the steps to stack exactly as in the mockup artifact, for
+"Same site. Working again." to match it, and for every other section to be checked against it. Then,
+reviewing the result, they asked to keep three sections as they were.
+
+| Section | What changed | Where |
+| --- | --- | --- |
+| Steps | `StackCards` rewritten to the mockup's algorithm: each card sticky at header + 20px + 52px per index (44px on short screens), scale `1 - 0.025 x` the summed progress of the cards above it; header strip, body text, "You get" line and a sample log panel per step. Numbered list below 900px | `StackCards.tsx`, `FixPan.tsx`, `tokens.ts` |
+| Same site. Working again. | Copy left, comparison right; bare frame, ember line and 44px knob; the before pane is the real critical-error capture; the after pane is a built stand-in until `/screens/restored.png` is captured | `Restored.tsx`, `BeforeAfter.tsx` |
+| Problems | Lede, and the free-check box styled as the mockup's tinted card | `ProblemTiles.tsx` |
+| Plans | Mockup copy per column, `[price]` placeholders in INR with USD under while `brand.plansPending`, outlined "Most chosen" column, "Not sure which fits?" line | `Plans.tsx`, `brand.ts` |
+| Chat card, free check | Mockup titles, placeholders and success states; the thank-you heading takes focus | `LeadForms.tsx`, `ChatProvider.tsx` |
+| Final CTA | The mockup's card ("Let's fix it.", the two promises, call and support hours) on the section's original shader and scrim; the card is `nav-glass` so the field shows through | `FinalCta.tsx` |
+| Header | Search reads as a field beside the mark from 900px and shrinks to fit; mark and phone never wrap | `NavBar.tsx`, `CommandPalette.tsx` |
+| Footer wordmark | 0.12em headroom inside the clip box, so the larger drop is no longer cut at the top | `FooterWordmark.tsx` |
+| Logo | Drop at 0.24em, the mockup's size | `Logo.tsx` |
+
+### Kept as before, at the owner's request
+
+- **Hero**: photograph, scrim, rays and word reveal unchanged from before Task 107. Only the PDF's row 4
+  is added: the proof line and the guarantee and "sites fixed" badges under the buttons.
+- **Guarantee**: the photo-filled heading (`GuaranteeHeading`) and its `guarantee-fill` utility are
+  back. Only the section padding follows row 13 (`py-12 md:py-16`).
+- **Final CTA background**: `CtaShader` restored. Without WebGL it falls back to `--bg`, as it always did.
+
+### Deviations, logged
+
+- **Contract rule 5.** The after pane of the comparison and the step logs are illustrative, not
+  captures. Replace the after pane once `npm run capture` can run against wp-env.
+- **Placeholders.** `[phone]`, `[support hours]`, `[time]`, `[X hours]`, `[period]`, `[price]` and
+  `[number]` render dashed via `Ph`; each is a `confirm()` field, so a production build fails until set.
+
+### Checks
+
+`npx tsc --noEmit`, `npm run check` and `npm run build` (99 routes) pass. Checked in Chrome at 1440 and
+500: stacked tops measured at 100/152/204/256px, no horizontal overflow, header on one row, footer drop
+inside its clip box.
+
+## v4 / FAQ categories inline on phones (Task 109)
+
+Reported from a phone screenshot: the three FAQ categories stacked as a vertical list above the
+questions, a screen of rail before the first answer.
+
+- Below md the categories are one segmented row (`FaqTabs.tsx`): equal shares of the width, a label
+  takes a second line when its share is narrow, and each tab keeps a 5rem minimum so extra categories
+  scroll sideways instead of crushing. The active tab carries its own `--surface-2` fill there; the
+  sliding pill is index-positioned and stays on the md rail only.
+- Radix orientation follows the layout (horizontal row, vertical rail), so arrow keys match what is seen.
+- Found while checking widths: the plans table ran 45px past the screen at 760. Table now from 900px,
+  stacked cards below (`Plans.tsx`).
+
+Checked at 320, 375, 430, 760, 820, 900 and 1024: categories fit in one row, no page overflow.
+
+## v4 / back to top, sitewide (Task 110)
+
+Owner's request: a back-to-top button on every page, hidden at first, shown after some scrolling,
+and a smooth return with no jerk.
+
+- Lives in `NavBar.tsx`, the shell's one client leaf that already reads `scrollY`. It shares the bottom
+  bar's switch (`actionBarRevealVh`, 85% of a screen), so it never shows over the hero. Bottom right,
+  19px above the bar; 24px from the bottom on /contact, which has no bar. 48px on phones, 44px from md.
+- The scroll is a Motion `animate` writing `window.scrollTo` per frame, not `behavior: "smooth"`:
+  0.45s plus 1s per 12000px, capped at 1.1s, on an in-out curve. Deviation from the one-curve rule:
+  the site's ease-out starts at full speed and moved the page 550px in the first frame from 6000px,
+  which read as a jolt; in-out starts at 4px and lands at 2px. Wheel, touch or a key stops it.
+- Reduced motion jumps to the top. Focus goes to `<main>` (now `tabIndex={-1}`, `outline-none` in
+  `layout.tsx`) so keyboard users continue from the top.
+
+Measured at 1440: hidden at 0 and 300px, shown at 6000, 949ms back to 0 in 55 frames, every frame
+moving up, stops on a wheel event. Placement checked at 500 (home) and on /contact.
+
+## v4 / code review fixes on the home redesign (Task 111)
+
+Eight findings from `/code-review`, all fixed.
+
+| Finding | Fix | Where |
+| --- | --- | --- |
+| `submitLead` answered ok for `null`, a string or an array (the issue has no field, so no field error) | Branches on `leadSchema.safeParse`; a whole-payload rejection shows "That did not send" on the client | `actions.ts`, `LeadForms.tsx` |
+| Chat card and free check promised a call while nothing was delivered | New `brand.leadsDelivered` (a `confirm()` field, false). While false the thank-you step is "One last step": the request goes over by email, or as text to copy while no support address is confirmed, the same handoff as booking (`leadHandoff`, `mailOrCopy`) | `brand.ts`, `booking.ts`, `LeadForms.tsx` |
+| Requests lost their page and topic | `page` and `topic` on `leadSchema`; the chat card is opened with the path, the service or problem and a drafted site address | `booking-schema.ts`, `ChatProvider.tsx` |
+| A message over 2000 characters blocked the form silently | `leadMax` drives both the schema and the inputs' `maxLength`; the message field shows its error; errors in plain words | `booking-schema.ts`, `LeadForms.tsx` |
+| Backup and fixed-price wording ignored `brand.claims` | Steps speak of a quote without `fixedPrice` and drop the backup step without `backupFirst` (the count follows); the one-time backup cell and the footer line gate too | `FixPan.tsx`, `Plans.tsx` |
+| Placeholder guarantee read as a real offer | Badge dashed with the words marked; the hero proof line brackets it | `LeadForms.tsx`, `Hero.tsx` |
+| Netlify production would publish placeholders | `[context.production]` runs `npm run build:prod` (strict) | `netlify.toml` |
+| Header at 320 squeezed the Menu button to 71px | Under 359px Menu is a 44px icon button, name kept; `shrink-0` | `NavBar.tsx` |
+
+The booking flow's `CopyButton` moved to `LeadForms.tsx` and is shared by both handoffs.
+
+Checked: `submitLead` with null, string, array, a 2001-character message and a valid lead; both forms in
+Chrome (handoff text carries "Sent from" and, on /wordpress-fix/critical-error/, "About: critical-error");
+header at 320, 359, 360 and 375. `npx tsc --noEmit`, `npm run check`, `npm run build` (99 routes) pass.

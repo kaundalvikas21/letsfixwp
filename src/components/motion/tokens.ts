@@ -107,3 +107,9 @@ export type Direction = keyof typeof directions;
  */
 export const offsetTransform = (direction: Direction | "none", px: number) =>
   direction === "none" ? "none" : `translate${directions[direction].axis}(${directions[direction].sign * px}px)`;
+
+/**
+ * How far a stacked step card settles back for each card that lands on it (`StackCards`), the value the
+ * approved mockup used: 2.5% per card, so the first card sits at 90% once all four others are on it.
+ */
+export const stackScaleStep = 0.025;

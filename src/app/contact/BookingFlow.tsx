@@ -3,6 +3,7 @@
 import { ArrowLeftIcon, CheckCircleIcon, MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react/ssr";
 import { useEffect, useMemo, useReducer, useRef, useState, useTransition } from "react";
 import { ChatButton } from "@/components/Cta";
+import { CopyButton, GuaranteeBadge } from "@/components/LeadForms";
 import { brand } from "@/config/brand";
 import { CTA } from "@/config/cta";
 import { accessMethods, budgets, contactMethods, timelines } from "@/content/booking-options";
@@ -553,6 +554,8 @@ function ConfirmScreen({ b, serviceTitle, type }: { b: Booking; serviceTitle: st
       <div className="mt-5 rounded-[14px] bg-surface-2 p-4 text-sm">
         <p className="font-semibold">{type === "check" ? "No charge for a site check." : "Quote before work begins."}</p>
         {type !== "check" && <p className="mt-1 text-muted">An engineer reviews this, then sends a fixed price. Nothing is charged until you approve it.</p>}
+        {/* Home redesign row 11: the guarantee as a badge on the last step too. */}
+        <GuaranteeBadge className="mt-3" />
         {brand.guarantee && (
           <p className="mt-2 text-muted">
             {brand.guarantee.placeholder && <span className="font-semibold">Placeholder: </span>}
@@ -561,26 +564,6 @@ function ConfirmScreen({ b, serviceTitle, type }: { b: Booking; serviceTitle: st
         )}
       </div>
     </div>
-  );
-}
-
-function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className="btn-primary mt-3 w-full"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-        } catch {
-          setCopied(false); // Clipboard blocked: the full ticket is printed below, so it can still be selected.
-        }
-      }}
-    >
-      {copied ? "Copied" : label}
-    </button>
   );
 }
 

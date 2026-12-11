@@ -1,12 +1,9 @@
 "use client";
 
-import { ChatCircleIcon } from "@phosphor-icons/react/ssr";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { BookLink } from "@/components/Cta";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { brand } from "@/config/brand";
-import { CTA } from "@/config/cta";
+import { ChatRequestForm, type LeadContext } from "@/components/LeadForms";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DRAFT_KEY } from "@/app/contact/booking-schema";
 import { chatConfigured, openVendorChat, preloadChat } from "@/lib/chat";
 import { track } from "@/lib/track";
@@ -14,7 +11,7 @@ import { track } from "@/lib/track";
 type OpenChat = (location: string, service?: string) => void;
 const ChatCtx = createContext<OpenChat>(() => {});
 
-/** Opens live chat from anywhere on the page. Falls back to a dialog when no vendor can be reached. */
+/** Opens live chat from anywhere on the page. Falls back to the chat request card when no vendor can be reached. */
 export const useChat = () => useContext(ChatCtx);
 
 /** The site address the visitor typed into a booking form, if they got that far. */
@@ -42,8 +39,8 @@ function problemFromPath(path: string): string | undefined {
 
 export function ChatProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const [fallback, setFallback] = useState<{ service?: string } | null>(null);
-  const launcher = useRef<HTMLButtonElement>(null);
+  // What the card was opened about, carried into the request so the engineer knows the page and problem.
+  const [fallback, setFallback] = useState<LeadContext | null>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
 
   // Warm the vendor script when the browser is idle, never during the critical path.
@@ -59,68 +56,35 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       lastTrigger.current = document.activeElement as HTMLElement | null;
       // The caller knows the slug on a CTA; from the floating launcher, the page itself is the context.
       const problem = service ?? problemFromPath(path);
-      void openVendorChat({ path, problem, siteUrl: draftSiteUrl() }).then((ok) => {
-        if (!ok) setFallback({ service });
+      const siteUrl = draftSiteUrl();
+      void openVendorChat({ path, problem, siteUrl }).then((ok) => {
+        if (!ok) setFallback({ page: path, topic: problem, siteUrl });
       });
     },
     [path],
   );
 
+  const close = () => {
+    setFallback(null);
+    // Escape, a click outside or Done puts focus back on the button that opened the card.
+    setTimeout(() => lastTrigger.current?.focus(), 0);
+  };
+
   return (
     <ChatCtx.Provider value={open}>
       {children}
-      <ChatLauncher ref={launcher} onOpen={() => open("launcher")} />
-      <Dialog
-        open={!!fallback}
-        onOpenChange={(o) => {
-          if (!o) {
-            setFallback(null);
-            // Escape or a click outside puts focus back where it came from, usually the launcher.
-            setTimeout(() => (lastTrigger.current ?? launcher.current)?.focus(), 0);
-          }
-        }}
-      >
-        <DialogContent className="max-w-md p-6">
-          <DialogTitle>Chat is not available right now</DialogTitle>
-          <DialogDescription className="mt-2">
-            {chatConfigured
-              ? "The chat window could not load, often because of a browser extension or a blocked script."
-              : "Live chat is not switched on yet. These reach an engineer just as quickly."}
-          </DialogDescription>
-          <div className="mt-6 grid gap-3">
-            <BookLink location="chat-fallback" service={fallback?.service} className="btn-primary w-full" />
-            {!brand.email.includes("{{") && (
-              <a href={`mailto:${brand.email}`} className="btn-secondary w-full">
-                Email {brand.email}
-              </a>
-            )}
-          </div>
+      <Dialog open={!!fallback} onOpenChange={(o) => !o && close()}>
+        {/* As the mockup: a card bottom-right from 900px, a bottom sheet below. The form owns the
+            title, so the thank-you state can replace the whole card. */}
+        <DialogContent
+          className="max-h-[calc(100dvh-2rem)] overflow-auto p-[22px] max-[899px]:top-auto max-[899px]:bottom-0 max-[899px]:w-full max-[899px]:max-w-none max-[899px]:rounded-b-none max-[899px]:pb-[calc(22px+env(safe-area-inset-bottom))] min-[900px]:top-auto min-[900px]:right-6 min-[900px]:bottom-24 min-[900px]:left-auto min-[900px]:w-[min(400px,calc(100%-2rem))] min-[900px]:translate-x-0"
+        >
+          {!chatConfigured ? null : (
+            <p className="mb-3 text-sm text-muted">The chat window did not load, often because of a browser extension. Leave your details instead.</p>
+          )}
+          <ChatRequestForm onDone={close} context={fallback ?? undefined} />
         </DialogContent>
       </Dialog>
     </ChatCtx.Provider>
-  );
-}
-
-// Pages whose own submit button sits bottom-right of the form: a floating launcher would land on top of it.
-const FORM_PAGES = ["/contact", "/free-site-check"];
-
-/**
- * Our launcher, not the vendor's. Hidden under md, where the fixed bottom bar already carries a chat button, so
- * it can never cover that bar. The label shows from md up; the icon alone carries the CTA label for screen readers.
- */
-function ChatLauncher({ ref, onOpen }: { ref: React.Ref<HTMLButtonElement>; onOpen: () => void }) {
-  const path = usePathname();
-  if (FORM_PAGES.some((p) => path.startsWith(p))) return null;
-  return (
-    <button
-      ref={ref}
-      type="button"
-      onClick={onOpen}
-      aria-label={CTA.CHAT}
-      className="btn-primary fixed right-6 bottom-6 z-30 hidden shadow-lift md:inline-flex"
-    >
-      <ChatCircleIcon weight="duotone" className="size-5" aria-hidden />
-      <span>{CTA.CHAT}</span>
-    </button>
   );
 }
