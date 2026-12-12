@@ -14,16 +14,17 @@ export function DialogContent({
   className,
   children,
   showCloseButton = true,
+  animateEntrance = true,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+}: ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean; animateEntrance?: boolean }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-scrim motion-safe:data-[state=open]:animate-[fade-in_160ms_ease-out]" />
+      <DialogPrimitive.Overlay className={cn("fixed inset-0 z-50 bg-scrim", animateEntrance && "motion-safe:data-[state=open]:animate-[fade-in_160ms_ease-out]")} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
           "fixed top-[12dvh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 overflow-hidden rounded-[20px] border border-line bg-surface text-text shadow-lift",
-          "motion-safe:data-[state=open]:animate-[dialog-in_160ms_ease-out]",
+          animateEntrance && "motion-safe:data-[state=open]:animate-[dialog-in_160ms_ease-out]",
           className,
         )}
         {...props}

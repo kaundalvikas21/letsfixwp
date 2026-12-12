@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import { Fragment } from "react";
 import { HandshakeIcon, HardDrivesIcon, KeyIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react/ssr";
 import { brand } from "@/config/brand";
@@ -39,12 +40,12 @@ export function Practices() {
           with both in place the five rows ran their ladder inside a <ul> the section had not
           revealed yet, so the first rows finished early and popped in fully formed. One owner per
           ancestor chain, which is the invariant parts.tsx states for `LinkCards`. */}
-      <h2
+      <SectionHeading
         id="practices"
-        className="reveal-self font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
+        className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
       >
         How we work on your site
-      </h2>
+      </SectionHeading>
 
       {/* Divided rows, not a two-column grid of five. Five items in two columns leaves an empty
           sixth cell at the bottom right, which is a planning error rather than whitespace, and the

@@ -13,32 +13,55 @@ import { useState, type ReactNode } from "react";
  */
 export function BeforeAfter({ before, after, label }: { before: ReactNode; after: ReactNode; label: string }) {
   const [pos, setPos] = useState(50);
+  const [sweep, setSweep] = useState(false);
 
   return (
-    <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-line has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
-      {/* After underneath at full size; before clipped to the divider, so nothing reflows as it moves. */}
-      <div className="absolute inset-0">{after}</div>
-      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-        {before}
-      </div>
+    <figure>
+      <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-line has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
+        {/* After underneath at full size; before clipped to the divider, so nothing reflows as it moves. */}
+        <div className="absolute inset-0">{after}</div>
+        <div className={`absolute inset-0 ${sweep ? "motion-safe:transition-[clip-path] motion-safe:duration-200 motion-safe:ease-[var(--motion-ease)]" : ""}`} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+          {before}
+        </div>
 
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 -ml-px w-[2px] bg-accent" style={{ left: `${pos}%` }}>
-        <span className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 grid-flow-col place-items-center rounded-[14px] bg-accent text-on-accent">
-          <CaretLeftIcon weight="bold" className="size-4" />
-          <CaretRightIcon weight="bold" className="-ml-1 size-4" />
-        </span>
-      </div>
+        <div aria-hidden className={`pointer-events-none absolute inset-0 ${sweep ? "motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--motion-ease)]" : ""}`} style={{ transform: `translateX(${pos}%)` }}>
+          <span className="absolute inset-y-0 -left-px w-[2px] bg-accent" />
+          <span className="absolute top-1/2 left-0 grid size-11 -translate-x-1/2 -translate-y-1/2 grid-flow-col place-items-center rounded-[14px] bg-accent text-on-accent">
+            <CaretLeftIcon weight="bold" className="size-4" />
+            <CaretRightIcon weight="bold" className="-ml-1 size-4" />
+          </span>
+        </div>
 
-      <input
-        type="range"
-        min={0}
-        max={100}
-        value={pos}
-        onChange={(e) => setPos(Number(e.target.value))}
-        aria-label={label}
-        aria-valuetext={`${pos} percent broken`}
-        className="absolute inset-0 size-full cursor-ew-resize touch-pan-y appearance-none bg-transparent opacity-0"
-      />
-    </div>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={pos}
+          onChange={(e) => {
+            setSweep(false);
+            setPos(Number(e.target.value));
+          }}
+          aria-label={label}
+          aria-valuetext={`${pos} percent broken`}
+          className="absolute inset-0 size-full cursor-ew-resize touch-pan-y appearance-none bg-transparent opacity-0"
+        />
+      </div>
+      <figcaption className="mt-2 flex justify-between gap-3 text-sm">
+        {[{ value: 100, caption: "Before: critical error" }, { value: 0, caption: "After: same site, working" }].map(({ value, caption }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={pos === value}
+            className="min-h-11 cursor-pointer text-muted underline decoration-line-strong underline-offset-4 hover:text-text aria-pressed:text-accent-text"
+            onClick={(event) => {
+              setSweep(event.detail > 0);
+              setPos(value);
+            }}
+          >
+            {caption}
+          </button>
+        ))}
+      </figcaption>
+    </figure>
   );
 }

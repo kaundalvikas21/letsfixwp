@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { Ph } from "@/components/Placeholder";
 import { brand } from "@/config/brand";
@@ -21,12 +22,12 @@ export function FinalCta() {
       <div className="reveal mx-auto max-w-page px-4 md:px-6">
       <div className="nav-glass grid gap-6 rounded-[14px] px-6 py-10 min-[800px]:grid-cols-[minmax(0,1fr)_auto] min-[800px]:items-center min-[800px]:p-12">
         <div>
-          <h2
+          <SectionHeading
             id="final-cta"
             className="font-display text-[clamp(2.5rem,6vw,4rem)] leading-none font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_64]"
           >
             Let&rsquo;s fix it.
-          </h2>
+          </SectionHeading>
           {promise && <p className="mt-2.5 text-muted">{promise}</p>}
           <p className="mt-3.5 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-muted">
             <span>

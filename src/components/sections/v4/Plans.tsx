@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import type { ReactNode } from "react";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { GuaranteeBadge } from "@/components/LeadForms";
@@ -97,12 +98,12 @@ const lit = "border-x border-x-line-strong bg-accent-tint";
 export function Plans() {
   return (
     <section aria-labelledby="plans" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
-      <h2
+      <SectionHeading
         id="plans"
         className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
       >
         Choose how you want help
-      </h2>
+      </SectionHeading>
       {brand.claims.fixedPrice && <p className="mt-3 max-w-[60ch] text-muted">Every option starts with a fixed price you agree before we begin.</p>}
 
       <table className="mt-8 hidden w-full border-separate border-spacing-0 text-[15px] min-[900px]:table">

@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import { ChatButton } from "@/components/Cta";
 import { nodeCrumbs } from "@/components/JsonLd";
@@ -58,7 +59,7 @@ export default async function Contact({ searchParams }: PageProps<"/contact">) {
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="contents lg:sticky lg:top-[min(calc(var(--header-h)+1.5rem),calc(100dvh-50.25rem))] lg:col-span-5 lg:block lg:self-start">
           <div className="order-1">
-            <h1 className={h1}>Tell us what your site is doing</h1>
+            <PageHeading className={h1}>Tell us what your site is doing</PageHeading>
             <p className="rise-in mt-5 max-w-[46ch] text-lg text-muted" style={{ animationDelay: "70ms" }}>
               An engineer reads every ticket. You get a fixed price before anyone touches the site.
             </p>
@@ -103,9 +104,9 @@ export default async function Contact({ searchParams }: PageProps<"/contact">) {
               <div aria-hidden className="absolute inset-0 -z-10 -scale-y-100">
                 <ClosingBeams />
               </div>
-              <h2 id="promises" className="font-display text-lg font-bold [font-variation-settings:'opsz'_18]">
+              <SectionHeading id="promises" className="font-display text-lg font-bold [font-variation-settings:'opsz'_18]">
                 What we promise
-              </h2>
+              </SectionHeading>
               {/* The sentences and the claim gate are shared with /legal/guarantee/. */}
               <div className="mt-4">
                 <PromiseFlow />

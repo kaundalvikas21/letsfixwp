@@ -98,9 +98,7 @@ export function FaqTabs({ groups }: { groups: FaqGroup[] }) {
             <Tabs.Content
               key={g.id}
               value={g.id}
-              // Radix mounts only the open category, so this plays on every switch: the answers arrive
-              // rather than replacing each other in place.
-              className="mt-6 divide-y divide-line border-y border-line md:mt-0 motion-safe:animate-[rise_320ms_var(--ease-spring)]"
+              className="mt-6 divide-y divide-line border-y border-line md:mt-0"
             >
               {g.faqs.map((f) => {
                 const isOpen = open.includes(f.q);

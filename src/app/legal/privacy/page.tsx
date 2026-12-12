@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import { LegalPending } from "@/components/templates/parts";
 import { brand } from "@/config/brand";
@@ -15,9 +16,9 @@ export default function Privacy() {
   if (!brand.legacy.enabled) return <LegalPending title="Privacy Policy" />;
   return (
     <div>
-      <h1>Privacy Policy</h1>
+      <PageHeading>Privacy Policy</PageHeading>
 
-      <h2>GENERAL INFO</h2>
+      <SectionHeading>GENERAL INFO</SectionHeading>
       <p>
         Our primary purpose in collecting personal information is to provide you with a safer browsing experience and
         better services. We only collect personal information about you that we consider necessary for this purpose and
@@ -60,7 +61,7 @@ export default function Privacy() {
         is maintained which might identify you should you visit our Site at a later date.
       </p>
 
-      <h2>USE OF INFORMATION AND DISCLOSURE</h2>
+      <SectionHeading>USE OF INFORMATION AND DISCLOSURE</SectionHeading>
       <p>FIXMYWP will only use the information it collects through the Site for the following purposes:</p>
       <ul>
         <li>Forwarding important information relating to FIXMYWP activities and other requested information;</li>
@@ -76,7 +77,7 @@ export default function Privacy() {
         <li>We are required to do so by law.</li>
       </ul>
 
-      <h2>COOKIES AND ADVERTISING</h2>
+      <SectionHeading>COOKIES AND ADVERTISING</SectionHeading>
       <p>
         Cookies are small files that a site or its service provider transfers to your computers hard drive through your
         Web browser (if you allow) that enables the sites or service providers systems to recognize your browser and
@@ -95,7 +96,7 @@ export default function Privacy() {
         services may not function properly. However, you can still place orders by contacting customer service.
       </p>
 
-      <h2>DISCLAIMER</h2>
+      <SectionHeading>DISCLAIMER</SectionHeading>
       <p>
         This Site contains links to other sites. FIXMYWP is not responsible for the privacy practices of linked sites.
         Underlined words and phrases are click-through links or hyperlinks to pages and websites. FIXMYWP strongly
@@ -103,29 +104,29 @@ export default function Privacy() {
         conditions which apply to you.
       </p>
 
-      <h2>SECURITY</h2>
+      <SectionHeading>SECURITY</SectionHeading>
       <p>
         This Site has security measures in place to protect the loss or misuse of, or alteration or unauthorised access
         to, information under our control. However, if you send information to this Site, it will not be encrypted unless
         we expressly tell you it is.
       </p>
 
-      <h2>AMENDMENTS TO THE PRIVACY POLICY</h2>
+      <SectionHeading>AMENDMENTS TO THE PRIVACY POLICY</SectionHeading>
       <p>We may change this Policy. Such changes will be effective when a notice of the change is made available on the Site.</p>
 
-      <h2>ONLINE PRIVACY ONLY</h2>
+      <SectionHeading>ONLINE PRIVACY ONLY</SectionHeading>
       <p>This online privacy policy applies only to information collected through our website and not to information collected offline.</p>
 
-      <h2>TERMS OF SERVICES</h2>
+      <SectionHeading>TERMS OF SERVICES</SectionHeading>
       <p>
         Please also <Link href={routes.legal.terms}>visit our Terms of Services section</Link> establishing the use,
         disclaimers, and limitations of liability governing the use of our website
       </p>
 
-      <h2>YOUR CONSENT</h2>
+      <SectionHeading>YOUR CONSENT</SectionHeading>
       <p>By using our site, you consent to our privacy policy.</p>
 
-      <h2>CHANGES TO OUR PRIVACY POLICY</h2>
+      <SectionHeading>CHANGES TO OUR PRIVACY POLICY</SectionHeading>
       <p>If we decide to change our privacy policy, we will post those changes on this page.</p>
     </div>
   );

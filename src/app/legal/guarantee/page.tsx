@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -50,7 +51,7 @@ export default function Guarantee() {
 
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
-          <h1 className={h1}>Our {g.days}-day guarantee</h1>
+          <PageHeading className={h1}>Our {g.days}-day guarantee</PageHeading>
 
           {g.placeholder && (
             // The same notice the home page's guarantee section carries, in the same words, so the
@@ -83,9 +84,9 @@ export default function Guarantee() {
           className={cn(card, "rise-in lg:col-span-5 lg:sticky lg:top-24 lg:self-start")}
           style={{ animationDelay: "140ms" }}
         >
-          <h2 id="ask" className="font-display text-lg font-bold [font-variation-settings:'opsz'_18]">
+          <SectionHeading id="ask" className="font-display text-lg font-bold [font-variation-settings:'opsz'_18]">
             Ask about the guarantee
-          </h2>
+          </SectionHeading>
           <p className="mt-2 text-sm text-muted">
             The full terms are not published yet. If you need to know where you stand before you book, ask an engineer.
           </p>

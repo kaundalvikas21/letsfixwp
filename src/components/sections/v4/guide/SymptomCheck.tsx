@@ -46,7 +46,7 @@ export function SymptomCheck({ items, className }: { items: readonly string[]; c
                     </span>
                   </span>
                 </span>
-                <span className={cn("text-[15px] leading-snug transition-colors duration-200", pressed ? "text-text" : "text-muted")}>
+                <span className={cn("min-w-0 [overflow-wrap:anywhere] text-[15px] leading-snug transition-colors duration-200", pressed ? "text-text" : "text-muted")}>
                   {x}
                 </span>
               </button>
@@ -74,7 +74,7 @@ export function SymptomCheck({ items, className }: { items: readonly string[]; c
             className="group inline-flex min-h-11 items-center gap-2 font-semibold text-accent-text underline-offset-4 hover:underline"
           >
             Try the safe checks
-            <ArrowDownIcon weight="bold" className="size-4 transition-[translate] duration-200 group-hover:translate-y-0.5" aria-hidden />
+            <ArrowDownIcon weight="bold" className="size-4 motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:group-hover:translate-y-0.5" aria-hidden />
           </a>
         )}
       </div>

@@ -52,7 +52,7 @@ function reducer(s: State, a: Action): State {
 const label = "block text-sm font-semibold";
 const help = "mt-1 text-sm text-muted";
 const field = "mt-1.5 min-h-11 w-full rounded-[14px] border border-line-strong bg-surface px-4 py-2.5 text-base";
-const errorText = "mt-1.5 flex items-start gap-1.5 text-sm font-semibold";
+const errorText = "booking-feedback mt-1.5 flex items-start gap-1.5 text-sm font-semibold";
 const group = "mt-6 first:mt-0";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -128,6 +128,8 @@ export function BookingFlow({
   }));
   const [pending, startTransition] = useTransition();
   const sending = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusError = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const { booking: b, index, errors, serverError, done } = state;
@@ -169,9 +171,25 @@ export function BookingFlow({
     if (done) headingRef.current?.focus();
   }, [done]);
 
+  useEffect(() => {
+    if (!focusError.current) return;
+    focusError.current = false;
+    for (const field of screen.fields) {
+      if (!errors[field]) continue;
+      const control = formRef.current?.querySelector<HTMLElement>(`[id="${field}"], input[name="${field}"]`);
+      if (control) {
+        control.focus();
+        break;
+      }
+    }
+  }, [errors, screen]);
+
   const next = () => {
     const found = validateScreen(b, screen.fields);
-    if (Object.keys(found).length) return dispatch({ t: "errors", errors: found });
+    if (Object.keys(found).length) {
+      focusError.current = true;
+      return dispatch({ t: "errors", errors: found });
+    }
     dispatch({ t: "goto", index: index + 1 });
   };
 
@@ -179,12 +197,22 @@ export function BookingFlow({
     if (sending.current || pending) return; // double-submit guard: a second click is ignored, not queued
     sending.current = true;
     startTransition(async () => {
-      const res = await submitBooking(b);
-      sending.current = false;
+      let res: Awaited<ReturnType<typeof submitBooking>>;
+      try {
+        res = await submitBooking(b);
+      } catch {
+        dispatch({ t: "errors", errors: {}, serverError: "Your ticket could not be prepared. Your details are still here. Please try again." });
+        return;
+      } finally {
+        sending.current = false;
+      }
       if (!res.ok) {
         // Send them back to the first screen that actually has a problem, then show the errors there.
         const firstScreen = screens.findIndex((sc) => sc.fields.some((f) => f in res.fieldErrors));
-        if (firstScreen >= 0) dispatch({ t: "goto", index: firstScreen });
+        if (firstScreen >= 0) {
+          focusError.current = true;
+          dispatch({ t: "goto", index: firstScreen });
+        }
         dispatch({ t: "errors", errors: res.fieldErrors, serverError: res.error });
         return;
       }
@@ -204,6 +232,7 @@ export function BookingFlow({
 
   return (
     <form
+      ref={formRef}
       onSubmit={(e) => {
         e.preventDefault();
         if (isLast) submit();
@@ -220,7 +249,12 @@ export function BookingFlow({
       <ol className="mt-3 flex gap-1.5" aria-label="Where you are">
         {screens.map((s, i) => (
           <li key={s.id} className="flex-1" aria-current={i === index ? "step" : undefined}>
-            <span className={cn("block h-1 rounded-[14px]", i <= index ? "bg-accent" : "bg-surface-2")} />
+            <span aria-hidden className="block h-1 overflow-hidden rounded-[14px] bg-surface-2">
+              <span className={cn(
+                "block size-full origin-left rounded-[inherit] bg-accent motion-safe:transition-transform motion-safe:duration-[var(--motion-duration-small)] motion-safe:ease-[var(--motion-ease)]",
+                i <= index ? "scale-x-100" : "scale-x-0",
+              )} />
+            </span>
             <span className={cn("mt-1.5 block text-xs", i === index ? "font-semibold text-text" : "text-muted")}>{s.label}</span>
           </li>
         ))}
@@ -593,7 +627,7 @@ function Success({
 
   return (
     <div>
-      <CheckCircleIcon weight="duotone" className="size-10 text-accent-text" aria-hidden />
+      <CheckCircleIcon weight="duotone" className="booking-feedback size-10 text-accent-text" aria-hidden />
       <h2 ref={headingRef} tabIndex={-1} className="mt-4 font-display text-2xl font-bold outline-none">
         Ticket ready
       </h2>

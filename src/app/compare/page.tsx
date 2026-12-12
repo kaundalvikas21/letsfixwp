@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default function CompareIndex() {
           links. Stacked under lg, where the numbers follow the lead rather than sit beside it. */}
       <header className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
-          <h1 className={h1}>Comparisons</h1>
+          <PageHeading className={h1}>Comparisons</PageHeading>
           <p className="rise-in mt-5 max-w-[62ch] text-lg text-muted" style={{ animationDelay: "70ms" }}>
             Each one sets out where the two differ and which fits a given scenario. No winner is declared, because it depends on what you are running.
           </p>
@@ -92,9 +93,9 @@ export default function CompareIndex() {
           because the list below sets its own `mt-8`. The row is already the positioned ancestor of
           its own stretched `::after`, so animating it leaves the hit area exactly where it was. */}
       <section aria-labelledby="pairings" className="mt-16 md:mt-24">
-        <h2 id="pairings" className={`reveal-self ${h2}`}>
+        <SectionHeading id="pairings" className={h2}>
           What each comparison covers
-        </h2>
+        </SectionHeading>
         <ul className="reveal mt-8 divide-y divide-line border-y border-line">
           {compares.map((c) => (
             // The link is the heading and nothing else, stretched over the row by its own

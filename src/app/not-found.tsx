@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { LogoReveal } from "@/components/motion/interactions/LogoReveal";
@@ -28,7 +29,7 @@ export default function NotFound() {
         <div className="w-full max-w-[240px]">
           <LogoReveal />
         </div>
-        <h1 className={`${h1} mt-8`}>This page is broken</h1>
+        <PageHeading className={`${h1} mt-8`}>This page is broken</PageHeading>
         <p className={`${prose} mt-5 text-pretty`}>
           The address does not match anything on the site. If you followed a link here, it is on us, and fixing broken pages
           happens to be the job.

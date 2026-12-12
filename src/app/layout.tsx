@@ -135,6 +135,27 @@ const revealScript = `(function(){
   function motionBack(e){if(!e.matches)root.classList.remove('reveal-js');}
   reduce.addEventListener?reduce.addEventListener('change',motionBack):reduce.addListener(motionBack);
   var seen=new WeakSet();
+  // Observe the stationary heading mask. A wrapped heading travels just one line.
+  var headings=new IntersectionObserver(function(entries){
+    for(var i=0;i<entries.length;i++){
+      var entry=entries[i],mask=entry.target;
+      if(!entry.isIntersecting||entry.intersectionRatio<0.2)continue;
+      headings.unobserve(mask);
+      if(reduce.matches||!root.classList.contains('reveal-js'))continue;
+      rise(mask);
+    }
+  },{threshold:0.2,rootMargin:'-64px 0px -24px'});
+  function rise(mask){
+    try{
+      mask.firstElementChild.animate([
+        {opacity:0,transform:'translateY(min(100%, 1.1em))'},
+        {opacity:1,transform:'translateY(0)'}
+      ],{duration:720,easing:ease,fill:'both'});
+    }catch(err){root.classList.remove('reveal-js');}
+  }
+  // One owner per ancestor chain: a heading inside a block that reveals itself rises when that block
+  // does, never on its own observer, or it finishes while the block is still invisible.
+  var HEAD='h2[data-rv-dir="clip"]',OWNER='.reveal > *, .reveal-self, [data-rv-target]:not('+HEAD+')';
   function from(el){
     var dir=el.getAttribute('data-rv-dir')||'up';
     if(dir==='none')return 'none';
@@ -165,13 +186,21 @@ const revealScript = `(function(){
           {duration:+el.getAttribute('data-rv-dur')||dur,delay:+el.getAttribute('data-rv-delay')||0,easing:ease,fill:'both'}
         );
       }catch(err){root.classList.remove('reveal-js');return;}
+      var hs=el.querySelectorAll(HEAD);
+      for(j=0;j<hs.length;j++)if(hs[j].parentElement.closest(OWNER)===el)rise(hs[j]);
     }
   },{threshold:[0,0.2],rootMargin:'0px 0px -15% 0px'});
   var queued=0;
   function scan(){
     queued=0;
     var n=d.querySelectorAll('.reveal > *, .reveal-self, [data-rv-target]');
-    for(var i=0;i<n.length;i++){if(!seen.has(n[i])){seen.add(n[i]);io.observe(n[i]);}}
+    for(var i=0;i<n.length;i++){
+      var el=n[i];
+      if(seen.has(el))continue;
+      seen.add(el);
+      if(!el.matches(HEAD))io.observe(el);
+      else if(!el.parentElement.closest(OWNER))headings.observe(el);
+    }
   }
   function rescan(){if(!queued)queued=requestAnimationFrame(scan);}
   function start(){

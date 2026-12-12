@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { variations } from "@/config/variations";
@@ -22,7 +23,7 @@ export default function Preview() {
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-6 pt-[calc(var(--header-h)+2rem)] pb-16 md:pt-[calc(var(--header-h)+3rem)]">
-      <h1 className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.25rem)]">Design variations</h1>
+      <PageHeading className="max-w-[20ch] text-[clamp(2rem,4.2vw,3.25rem)]">Design variations</PageHeading>
       <p className="mt-6 max-w-[62ch] text-lg text-muted">
         The same site, built three ways. Open one to browse it as a visitor would, then come back and compare.
         Each design lives on its own branch, so nothing here changes the live site.
@@ -38,7 +39,7 @@ export default function Preview() {
       <ul className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
         {variations.map((v) => (
           <li key={v.id} className="flex flex-col border-t border-line pt-6">
-            <h2 className="font-bold">{v.name}</h2>
+            <SectionHeading className="font-bold">{v.name}</SectionHeading>
             <p className="mt-2 max-w-[42ch] text-[0.9375rem] text-muted">{v.summary}</p>
 
             {/* One box for all three, and the whole capture shown inside it: cropping would flatter whichever

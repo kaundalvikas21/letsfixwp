@@ -12,7 +12,7 @@
  *    boundary pulls the whole thing back in. `MotionFeatures` claimed this script checked that and
  *    it did not: every file under `interactions/` used `motion.*`, including `NavBar` and
  *    `MegaMenu`, which `SiteShell` puts on all 99 routes, so the arrangement bought nothing
- *    anywhere. `TileGrid` is the one exception and is named below with the reason.
+ *    anywhere.
  *
  * Deliberately a string comparison rather than a CSS parse: the values are five literals and a
  * parser would be more code than the thing it checks.
@@ -57,14 +57,9 @@ const walk = (dir: string): string[] =>
 
 const motionDir = join("src", "components", "motion") + sep;
 
-// `layout` is layout projection, which domAnimation does not carry, so this one file keeps the full
-// import. Its doc comment argues it. Anything else here is a regression, not a second exception.
-const FULL_MOTION_ALLOWED = new Set([join("src", "components", "motion", "interactions", "TileGrid.tsx")]);
-
 // Inside the folder the rule is "no motion.* component"; outside it, "no motion/react import".
 // One pass, one rule per file, chosen by where the file sits.
 for (const file of walk("src")) {
-  if (FULL_MOTION_ALLOWED.has(file)) continue;
   const inside = file.startsWith(motionDir);
   // The second arm is deliberately two alternatives and not one anchored group: the framer-motion
   // half never required a leading `import`, so it also catches a re-export or a dynamic import.

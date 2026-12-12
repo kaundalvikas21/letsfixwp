@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import { Stagger } from "@/components/motion";
 import { VideoFrame } from "@/components/VideoFrame";
 
@@ -39,12 +40,12 @@ export function FilmBand() {
           was travelling too, for twice the distance the token sets. The Stagger owns the words and
           the frame carries its own `reveal-self`. */}
       <Stagger>
-        <h2
+        <SectionHeading
           id="watch-a-fix"
           className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
         >
           Watch a fix, start to finish.
-        </h2>
+        </SectionHeading>
         <p className="mt-4 max-w-[52ch] text-lg text-muted">
           What happens when your site is down: a fixed price, a backup first, and the site back online.
         </p>

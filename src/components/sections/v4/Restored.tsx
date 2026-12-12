@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import Image from "next/image";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { hasScreen } from "@/components/Photo";
@@ -47,12 +48,12 @@ export function Restored() {
     <section aria-labelledby="same-site" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
       <div className="grid items-center gap-7 min-[960px]:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] min-[960px]:gap-12">
         <div>
-          <h2
+          <SectionHeading
             id="same-site"
             className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
           >
             Same site. Working again.
-          </h2>
+          </SectionHeading>
           <p className="mt-3 max-w-[60ch] text-muted">Fixed, not rebuilt. Your theme, your content and your address stay as they were.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <BookLink location="home:restored" className="btn-primary" />
@@ -66,10 +67,6 @@ export function Restored() {
             before={shot(BROKEN, 'A WordPress site showing "There has been a critical error on this website."')}
             after={hasScreen(RESTORED) ? shot(RESTORED, "The same WordPress site loading normally again") : <StandIn />}
           />
-          <p aria-hidden className="mt-3 flex justify-between gap-3 text-sm text-muted">
-            <span>Before: critical error</span>
-            <span>After: same site, working</span>
-          </p>
         </div>
       </div>
     </section>

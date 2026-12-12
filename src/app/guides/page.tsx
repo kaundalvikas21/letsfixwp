@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -93,7 +94,7 @@ export default function GuidesIndex() {
       <header className="mt-6 lg:mt-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <h1 className={h1}>Knowledge Base</h1>
+            <PageHeading className={h1}>Knowledge Base</PageHeading>
             <p className="rise-in mt-5 max-w-[58ch] text-lg text-muted" style={{ animationDelay: "70ms" }}>
               Every error we have written up. Find the message on your screen and what is safe to try.
             </p>
@@ -141,9 +142,9 @@ export default function GuidesIndex() {
           the one place that reservation pays: the titles are phrased for search ("WordPress 502 bad
           gateway") and the strings are what is actually on the visitor's screen ("502 Bad Gateway"). */}
       <section aria-labelledby="index" className="mt-16 md:mt-24">
-        <h2 id="index" className={`reveal-self ${h2}`}>
+        <SectionHeading id="index" className={h2}>
           Every error, grouped by what fixes it
-        </h2>
+        </SectionHeading>
         <p className="reveal-self mt-3 max-w-[62ch] text-muted">
           Where a guide quotes the line WordPress prints, it is under the title, word for word.
         </p>

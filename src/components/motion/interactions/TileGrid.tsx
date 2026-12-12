@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChatButton } from "@/components/Cta";
 import { rankProblems } from "@/app/palette-search";
@@ -18,21 +17,7 @@ const ALL = "Everything";
 // capped: picking a category or typing has already narrowed the grid, so those show everything.
 const CAP = 9;
 
-/**
- * The problem grid: type to narrow it with the same matcher the site uses everywhere, or pick a
- * category. Tiles keep their place with a Motion layout animation so the eye can follow one tile
- * from the full grid into a filtered one. Reduced motion skips the animation and just re-renders.
- *
- * **The one file in this folder that still imports `motion` rather than `m`, and the only one
- * allowed to.** `layout` below is layout projection, which `domAnimation` does not carry; `m`
- * inside `MotionFeatures` would render the tiles and animate nothing. The alternative is a second
- * `LazyMotion` boundary on `domMax` for one component, which is the projection engine either way
- * plus a second feature set to keep straight. So the full import stays here and is paid for on the
- * one route that renders this, through `ProblemTiles`, instead of in the shared chunk.
- *
- * `check:motion` knows about this file by name. A second `motion.*` anywhere under
- * src/components/motion/ fails the check rather than quietly joining it.
- */
+/** Replace filtered results in place so pointer and keyboard targets immediately match the query. */
 export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: string[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
@@ -40,7 +25,6 @@ export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: str
   // tiles it already rendered and only learns what order to put them in.
   const [ranked, setRanked] = useState<{ q: string; keys: string[] } | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const reduce = useReducedMotion();
   useSearchTracking(query);
 
   useEffect(() => {
@@ -78,7 +62,7 @@ export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: str
     return m;
   }, [tiles]);
 
-  const capped = !expanded && category === ALL && !query.trim() && shown.length > CAP;
+  const capped = !expanded && category === ALL && (!query.trim() || !ranked) && shown.length > CAP;
   const visible = capped ? shown.slice(0, CAP) : shown;
   const showToggle = category === ALL && !query.trim() && shown.length > CAP;
 
@@ -94,7 +78,10 @@ export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: str
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (!e.target.value.trim()) setRanked(null);
+            }}
             placeholder="white screen, database error, hacked"
             className="mt-2 block min-h-11 w-full rounded-[14px] border border-line-strong bg-surface px-4 py-3 text-base text-text placeholder:text-muted"
           />
@@ -145,35 +132,13 @@ export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: str
           <ChatButton location="home:problem-tiles" className="btn-secondary mt-6" />
         </div>
       ) : (
-        <motion.ul
-          id="problem-grid"
-          // The container resizes instantly and only the tiles animate: giving the grid its own
-          // layout animation leaves the tiles projected against a box that is still collapsing.
-          // dense flow plus a taller span for the critical tiles: a masonry that keeps whole boxes,
-          // so a layout animation has something stable to move between.
-          // `tile-focus` dims every tile but the one under the pointer. It is a utility rather than
-          // classes on the tile because the selector needs `:has()` across siblings, and it targets
-          // the anchors rather than these list items because Motion writes `opacity: 1` on them
-          // inline, which no class can beat. See globals.css.
-          className="tile-focus mt-10 grid auto-rows-[9rem] grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
-        >
-          <AnimatePresence initial={false}>
-            {visible.map((t) => (
-              <motion.li
-                key={t.key}
-                layout={!reduce}
-                initial={reduce ? false : { opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                // A filter can remove 44 tiles at once, so they leave quickly and the rest take the spring.
-                exit={reduce ? undefined : { opacity: 0, scale: 0.96, transition: { duration: 0.15 } }}
-                transition={{ type: "spring", stiffness: 100, damping: 20 }}
-                className={cn("row-span-1", t.critical && "row-span-2")}
-              >
-                {t.node}
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </motion.ul>
+        <ul id="problem-grid" className="tile-focus mt-10 grid auto-rows-[9rem] grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((t) => (
+            <li key={t.key} className={cn("row-span-1", t.critical && "row-span-2")}>
+              {t.node}
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* A toggle rather than a one-way reveal: a button that deletes itself on click drops keyboard
