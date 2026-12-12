@@ -82,6 +82,9 @@ export function ServiceTemplate({ service: s }: { service: Service }) {
 
           <Section id="deliverables" title="What you get">
             <TickList items={s.deliverables} cols={2} />
+            {intent === "BOOK" && (
+              <BookLink location={`${loc}:deliverables`} service={s.id} className="btn-primary mt-6 lg:hidden" />
+            )}
           </Section>
 
           {quote && (
@@ -140,7 +143,7 @@ export function ServiceTemplate({ service: s }: { service: Service }) {
             </div>
             {/* Last child, so the card grows downward into the empty column and nothing above it
                 moves when it mounts. */}
-            <ReadingRail />
+            <ReadingRail key={s.id} />
           </div>
         </aside>
       </div>

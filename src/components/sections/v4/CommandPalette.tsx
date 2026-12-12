@@ -110,7 +110,7 @@ export function CommandPalette() {
         )}
       </DialogTrigger>
 
-      <DialogContent showCloseButton={false} className="p-0">
+      <DialogContent showCloseButton={false} animateEntrance={false} className="p-0">
         <DialogTitle className="sr-only">Find your problem</DialogTitle>
         <DialogDescription className="sr-only">
           Type what your site is doing. Results are the guides and fixes that match.

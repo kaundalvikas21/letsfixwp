@@ -1,3 +1,4 @@
+import { TitleLine } from "@/components/Headings";
 import { StarIcon } from "@phosphor-icons/react/ssr";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { GuaranteeBadge } from "@/components/LeadForms";
@@ -5,7 +6,6 @@ import { Ph } from "@/components/Placeholder";
 import { Photo } from "@/components/Photo";
 import { brand, unconfirmedBrandFields } from "@/config/brand";
 import { HeroRays } from "@/components/motion/interactions/HeroRays";
-import { HeroWords } from "./HeroWords";
 
 // The guarantee clause renders only once the owner sets a real guarantee (contract rule 8: a null
 // value renders nothing). brand.legacy.facts.guaranteeDays is the old business's promise, not this
@@ -87,8 +87,8 @@ export function Hero() {
               id="hero-title"
               className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] min-[420px]:text-4xl min-[420px]:[font-variation-settings:'opsz'_36] sm:text-5xl sm:[font-variation-settings:'opsz'_48] lg:text-6xl lg:[font-variation-settings:'opsz'_60] xl:text-7xl xl:[font-variation-settings:'opsz'_72]"
             >
-              <span className="block">Broken WordPress? </span>
-              <HeroWords line="Back online today." ember="today." />
+              <TitleLine>Broken WordPress? </TitleLine>
+              <TitleLine delay={160}>Back online <span className="text-accent-text">today.</span></TitleLine>
             </h1>
             <p className="mt-6 max-w-[42ch] text-lg text-muted">{SUBTEXT}</p>
             {/* Stacked and full width on a phone, a row from sm up. Two content-width buttons on

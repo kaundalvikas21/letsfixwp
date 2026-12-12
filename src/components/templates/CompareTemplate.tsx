@@ -5,6 +5,7 @@ import { nodeByPath, routes } from "@/config/routes";
 import { criterionIcon } from "@/content/icons";
 import type { Compare } from "@/content/schema";
 import { cn } from "@/lib/utils";
+import { ComparisonReader } from "./ComparisonReader";
 import { ClosingBand, PageMasthead, Section, page, pageYMasthead } from "./parts";
 
 /**
@@ -106,12 +107,7 @@ export function CompareTemplate({ compare: c }: { compare: Compare }) {
             or a keyboard visitor cannot reach the second half of it (axe scrollable-region-focusable,
             serious, which this page was failing at 375). Named and given a role for the same reason
             the fix rail on the home page is. */}
-        <div
-          tabIndex={0}
-          role="region"
-          aria-label={`${c.a} compared with ${c.b}`}
-          className="reveal-self overflow-x-auto rounded-[14px] border border-line bg-surface shadow-card"
-        >
+        <ComparisonReader a={c.a} b={c.b}>
           <table className="w-full min-w-[40rem] border-collapse">
             {/* Fixed proportions rather than content-driven ones. Left to itself the criterion
                 column collapsed to about 110px and broke every title over two or three lines
@@ -174,7 +170,7 @@ export function CompareTemplate({ compare: c }: { compare: Compare }) {
               })}
             </tbody>
           </table>
-        </div>
+        </ComparisonReader>
       </Section>
 
       <ClosingBand

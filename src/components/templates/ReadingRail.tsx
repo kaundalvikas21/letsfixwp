@@ -42,21 +42,24 @@ export function ReadingRail() {
 
     const io = new IntersectionObserver(
       () => {
-        // The topmost heading currently inside the reading band wins. Measured from the live list
-        // rather than from the callback's entries, so a scroll that crosses two at once still lands
-        // on the right one, and one that crosses none keeps the section the reader is already in.
-        const i = found.findIndex((h) => {
-          const { top, bottom } = h.getBoundingClientRect();
-          return bottom > clearance && top < window.innerHeight * 0.45;
-        });
-        setRail((prev) => ({ headings, active: i === -1 ? prev.active : i }));
+        // Recompute from the destination so a jump into the middle of a section also selects it.
+        let active = 0;
+        for (let i = 1; i < found.length; i++) {
+          if (found[i].getBoundingClientRect().top > window.innerHeight * 0.45) break;
+          active = i;
+        }
+        setRail({ headings, active });
       },
       // Clears the fixed header and the margin scroll-padding-top already reserves. Read from
       // --header-h rather than restated as a literal: this was "96px for the 64px header" and the
       // header has since become 5rem, so the rail was activating a heading 16px before it cleared.
       { rootMargin: `-${clearance}px 0px -55% 0px`, threshold: [0, 1] },
     );
-    found.forEach((h) => io.observe(h));
+    found.forEach((h) => {
+      io.observe(h);
+      const section = h.closest("section");
+      if (section) io.observe(section);
+    });
     return () => io.disconnect();
   }, []);
 
@@ -65,13 +68,16 @@ export function ReadingRail() {
 
   return (
     <div aria-hidden className="mt-5 border-t border-line pt-5">
-      <div className="flex gap-1.5">
-        {headings.map((h, i) => (
-          <span
-            key={h}
-            className={`h-0.5 flex-1 rounded-[14px] transition-colors duration-300 ${i === active ? "bg-accent" : "bg-line-strong"}`}
-          />
+      <div className="relative flex">
+        {headings.map((h) => (
+          <span key={h} className="flex-1 px-0.5"><span className="block h-0.5 rounded-full bg-line-strong" /></span>
         ))}
+        <span
+          className="absolute left-0 top-0 px-0.5 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--motion-ease)]"
+          style={{ width: `${100 / headings.length}%`, transform: `translateX(${active * 100}%)` }}
+        >
+          <span className="block h-0.5 rounded-full bg-accent" />
+        </span>
       </div>
       <p className="mt-3 text-sm text-muted">{headings[active]}</p>
     </div>

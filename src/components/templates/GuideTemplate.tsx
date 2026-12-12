@@ -202,7 +202,7 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
               <ChatButton location={`${loc}:rail`} service={parent.id} className="btn-secondary w-full" />
             </div>
             {/* Last child, so the card grows downward into the empty column and nothing above it moves. */}
-            <ReadingRail />
+            <ReadingRail key={g.slug} />
           </div>
         </aside>
       </div>

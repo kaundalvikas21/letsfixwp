@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import { faqLd, JsonLd } from "@/components/JsonLd";
 import { getService } from "@/content";
 import { FaqTabs, type FaqGroup } from "@/components/motion/interactions/FaqTabs";
@@ -59,12 +60,12 @@ export function Faq() {
           in the observer for the life of the page without ever animating. */}
       <JsonLd data={faqLd(groups.flatMap((g) => g.faqs))} />
       <section aria-labelledby="faq" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
-        <h2
+        <SectionHeading
           id="faq"
           className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
         >
           Questions people ask first
-        </h2>
+        </SectionHeading>
         <FaqTabs groups={groups} />
       </section>
     </>

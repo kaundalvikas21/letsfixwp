@@ -1,3 +1,5 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
+import { Stagger } from "@/components/motion";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Icon } from "@phosphor-icons/react";
@@ -7,7 +9,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { breadcrumbLd, JsonLd, type Crumb } from "@/components/JsonLd";
-import { Stagger } from "@/components/motion";
+import repairSteps from "@/components/sections/v4/RepairSteps.module.css";
 import { Photo } from "@/components/Photo";
 import { sharedOpenGraph } from "@/config/brand";
 import { nodeByPath, routes, serviceIdOf, type FlatNode } from "@/config/routes";
@@ -108,9 +110,9 @@ export function Section({ id, title, children, className }: { id: string; title:
     // density, which is what a seven-section reading document wants. It was 56/80 against a 24px
     // heading-to-body gap, which at 375 let adjacent sections merge into one another.
     <section aria-labelledby={id} className={cn("mt-16 md:mt-24", className)}>
-      <h2 id={id} className={cn("reveal-self", h2)}>
+      <SectionHeading id={id} className={h2}>
         {title}
-      </h2>
+      </SectionHeading>
       <div className="mt-6">{children}</div>
     </section>
   );
@@ -229,7 +231,7 @@ export function PageMasthead({
           padding around the words, which is what it looks like, and the crumb-to-headline gap is the
           40px below within about 8px on every route. */}
       <div className={cn(page, "my-auto", crumbs && "pt-10")}>
-        <h1 className={h1}>{title}</h1>
+        <PageHeading className={h1}>{title}</PageHeading>
       {/* The machine's own words, and the anchor of the page: this string is what the visitor pasted
           into a search box. Mono on the inset surface, which is opaque, so its contrast is the
           token table's `--text` on `--surface-2` and not the scrim's. It wraps rather than scrolls,
@@ -321,9 +323,9 @@ export function ClosingBand({
           {/* Sized by the column rather than given a width of its own, so the rule it runs out to
               is exactly the measure the heading wraps at. */}
           <span aria-hidden className="closing-tick" />
-          <h2 id={id} className={cn(h2, "mt-5")}>
+          <SectionHeading id={id} className={cn(h2, "mt-5")}>
             {title}
-          </h2>
+          </SectionHeading>
         </div>
         {/* Six columns, not five, and `md:flex-nowrap` with it. At 1440 the panel's inner width is
             about 1008px, so a five-column track is ~395px and the widest pair the site has (BOOK at
@@ -558,7 +560,7 @@ function FlowList({ rows, compact = false }: { rows: { key: string; mark: Icon; 
                 <Mark weight="duotone" />
               </span>
             </div>
-            {!end && <span aria-hidden className={cn("absolute top-[4.25rem] -bottom-2 left-[2.75rem] w-px bg-line-strong", !compact && "md:top-[5.25rem] md:left-[3.75rem]")} />}
+            {!end && <span aria-hidden className={cn("absolute top-[4.25rem] -bottom-2 left-[2.75rem] w-px bg-line-strong", !compact && [repairSteps.connector, "md:top-[5.25rem] md:left-[3.75rem]"])} />}
             {title ? (
               <div className="pt-1">
                 <h3 className="font-display text-lg leading-snug font-bold [font-variation-settings:'opsz'_18] md:text-xl md:[font-variation-settings:'opsz'_20]">{title}</h3>
@@ -570,8 +572,6 @@ function FlowList({ rows, compact = false }: { rows: { key: string; mark: Icon; 
           </li>
         );
       });
-  // No reveal when compact: that list lives in a sticky column, where its lowest rows can stop below
-  // the reveal's trigger line and stay invisible. Its card brings the whole list in on load instead.
   return compact ? <ol>{items}</ol> : <Stagger as="ol">{items}</Stagger>;
 }
 
@@ -884,7 +884,7 @@ export function RealScreen({
 export function LegalPending({ title }: { title: string }) {
   return (
     <div className={cn(page, pageY)}>
-      <h1 className={h1}>{title}</h1>
+      <PageHeading className={h1}>{title}</PageHeading>
       <p className={cn(prose, "mt-4")}>This page is being prepared. Until it is published, write to us with any question about it.</p>
       {/* The sentence above invites the reader to write to us and, until now, gave them nothing to
           do it with. These two pages (terms and privacy) were the only public routes on the site

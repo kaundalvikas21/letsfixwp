@@ -355,12 +355,19 @@ export default function Pricing() {
             catalogue of work. Each group is a panel on the site's own card tokens now, carrying the
             hub's own mark from `content/icons.ts` and a count of what is in it, and each row answers
             the pointer. */}
-        <div className="mt-8 md:columns-2 md:gap-x-10 lg:gap-x-16">
+        <nav aria-label="Jump to a service category" className="mt-6 flex flex-wrap gap-x-4 gap-y-1">
+          {hubNodes.map((hub) => (
+            <a key={hub.path} href={`#pricing-${hubIdOf(hub.path)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-accent-text underline underline-offset-4">
+              {HUB_LABELS[hub.path]}
+            </a>
+          ))}
+        </nav>
+        <div className="mt-6 md:columns-2 md:gap-x-10 lg:gap-x-16">
           {hubNodes.map((hub) => {
             const inHub = services.filter((s) => s.path.startsWith(hub.path));
             const Mark = hubIcon[hubIdOf(hub.path) as keyof typeof hubIcon];
             return (
-              <div key={hub.path} className="mb-8 break-inside-avoid rounded-[14px] border border-line bg-surface p-5 shadow-card last:mb-0 md:p-6">
+              <div id={`pricing-${hubIdOf(hub.path)}`} tabIndex={-1} key={hub.path} className="pricing-category mb-8 break-inside-avoid rounded-[14px] border border-line bg-surface p-5 shadow-card last:mb-0 md:p-6">
                 {/* The 44px box is the same repair the knowledge base index carries on this heading:
                     these six were 22px inline targets sitting directly above 51px service rows,
                     which is the one inconsistency a thumb would actually feel. The count is read off
@@ -375,7 +382,7 @@ export default function Pricing() {
                 {/* The marker goes here rather than on the `columns-2` container above: a transform on a
                     column-fragmented box is under-specified across engines, and this card is
                     `break-inside-avoid`, so nothing inside it is fragmented. */}
-                <ul className="reveal mt-2 divide-y divide-line border-t border-line">
+                <ul className="mt-2 divide-y divide-line border-t border-line">
                   {inHub.map((s) => (
                     <li key={s.id}>
                       {/* py-3 against a 27px line makes a 51px row, over the contract's 44px floor,

@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import { ArrowCircleUpIcon, FileTextIcon, GaugeIcon, HardDrivesIcon, ShieldCheckIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { ChatButton } from "@/components/Cta";
@@ -45,7 +46,7 @@ export default function FreeSiteCheck() {
           other across the page. */}
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-6">
-          <h1 className={h1}>Free WordPress site check</h1>
+          <PageHeading className={h1}>Free WordPress site check</PageHeading>
           <p className="rise-in mt-5 max-w-[60ch] text-lg text-muted" style={{ animationDelay: "70ms" }}>
             For sites that work today. Tell us the address and an engineer looks at updates, backups, security basics and speed.
           </p>
@@ -58,9 +59,9 @@ export default function FreeSiteCheck() {
             className="rise-in mt-8 rounded-[14px] border border-line bg-surface p-6 shadow-card"
             style={{ animationDelay: "140ms" }}
           >
-            <h2 id="covered" className="font-display text-lg font-bold">
+            <SectionHeading id="covered" className="font-display text-lg font-bold">
               What the check covers
-            </h2>
+            </SectionHeading>
             {/* Title and detail, not one long sentence each. The four lines were 6, 8, 10 and 6
                 words of the same weight and the same colour, so the only way to find the one you
                 cared about was to read all four. The words are the same words. */}

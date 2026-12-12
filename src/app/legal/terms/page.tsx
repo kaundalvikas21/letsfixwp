@@ -1,3 +1,4 @@
+import { PageHeading, SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import { LegalPending } from "@/components/templates/parts";
 import { brand } from "@/config/brand";
@@ -14,16 +15,16 @@ export default function Terms() {
   if (!brand.legacy.enabled) return <LegalPending title="Terms of Service" />;
   return (
     <div>
-      <h1>Terms Of Service</h1>
+      <PageHeading>Terms Of Service</PageHeading>
 
-      <h2>Membership</h2>
+      <SectionHeading>Membership</SectionHeading>
       <p>
         You need not be a member of the Site to access or use the content or services. However, access to some areas of
         the Site and some content and services may also be restricted to members only.
       </p>
       <p>On becoming a member, you will be required to enter into a separate Membership Agreement.</p>
 
-      <h2>Proprietary Rights</h2>
+      <SectionHeading>Proprietary Rights</SectionHeading>
       <p>
         Your use of the Site does not grant to you any ownership or interest in any content, code, data or materials you
         may access on or through the Site or any intellectual property rights subsisting any content, code, data or
@@ -40,7 +41,7 @@ export default function Terms() {
         countries, as well as applicable state laws and may be subject to liability for such unauthorized use.
       </p>
 
-      <h2>Copyright Agent</h2>
+      <SectionHeading>Copyright Agent</SectionHeading>
       <p>
         We respect the intellectual property rights of others.If you believe that your work has been copied in a way
         that constitutes copyright infringement, please forward the following information to <strong>FIXMYWP</strong>
@@ -53,7 +54,7 @@ export default function Terms() {
         copyright owner or are authorised to act on the copyright owner’s behalf.
       </p>
 
-      <h2>Trade Marks</h2>
+      <SectionHeading>Trade Marks</SectionHeading>
       <p>
         The trade marks, logos, service marks and trade names (collectively the Trade Marks) displayed on the Site, or on
         content available through the Site, are registered and unregistered Trade Marks of <strong>FIXMYWP</strong>.
@@ -63,7 +64,7 @@ export default function Terms() {
         use any Trademark displayed on the Site without the written permission of <strong>FIXMYWP</strong>.
       </p>
 
-      <h2>Changes to Terms of and Conditions</h2>
+      <SectionHeading>Changes to Terms of and Conditions</SectionHeading>
       <p>
         <strong>FIXMYWP</strong> may, at its sole discretion, revise or change these Terms and Conditions (in whole or in
         part) from time to time and at any time without notice to you.
@@ -74,7 +75,7 @@ export default function Terms() {
         the Terms and Conditions are posted will be considered acceptance of those changes.
       </p>
 
-      <h2>User Information</h2>
+      <SectionHeading>User Information</SectionHeading>
       <p>
         In the course of your use of the Site and/or the content or services made available on, or through, the Site,
         you may be asked to provide certain personalized information to us (User Information). <strong>FIXMYWP</strong>{" "}
@@ -83,7 +84,7 @@ export default function Terms() {
       </p>
       <p>You are solely responsible for the accuracy and content of User Information.</p>
 
-      <h2>Linking to the Site</h2>
+      <SectionHeading>Linking to the Site</SectionHeading>
       <p>
         You agree that if you include a link from any other web site to the Site, such link must link to the full
         version of an HTML formatted page of the Site.
@@ -105,7 +106,7 @@ export default function Terms() {
         the Site from any other web site at any time upon written notice to you.
       </p>
 
-      <h2>Third Party Sites</h2>
+      <SectionHeading>Third Party Sites</SectionHeading>
       <p>You may be able to move from the Site to third party web sites (Linked Site).</p>
       <p>
         You acknowledge and agree that we have no responsibility for the information, content, products, services,
@@ -118,7 +119,7 @@ export default function Terms() {
       </p>
       <p>FIXMYWP disclaims any liability for links to another web site.</p>
 
-      <h2>Disclaimer</h2>
+      <SectionHeading>Disclaimer</SectionHeading>
       <p>
         The Trade Practices Act and similar state and territory legislation in Greece may confer rights and remedies on
         you in relation to the provision goods or services on the Site which cannot be excluded, restricted or modified by{" "}
@@ -161,7 +162,7 @@ export default function Terms() {
       <p>the replacement of the goods or the supply of equivalent goods; or</p>
       <p>the payment of the cost of replacing the goods or acquiring equivalent goods.</p>
 
-      <h2>Applicable Laws</h2>
+      <SectionHeading>Applicable Laws</SectionHeading>
       <p>
         We control and operate the Sites from our offices in Greece in accordance with the laws of Greece. We do not
         represent that materials on the Site are appropriate or available for use in other locations. Persons who choose

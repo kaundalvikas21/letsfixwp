@@ -1,7 +1,9 @@
+import { SectionHeading } from "@/components/Headings";
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import { BookLink } from "@/components/Cta";
 import { StackCards } from "@/components/motion/interactions/StackCards";
 import { brand } from "@/config/brand";
+import styles from "./RepairSteps.module.css";
 
 const { fixedPrice, backupFirst } = brand.claims;
 
@@ -60,12 +62,12 @@ const COUNT = ["zero", "one", "two", "three", "four", "five"][STEPS.length] ?? S
 export function FixPan() {
   return (
     <section aria-labelledby="the-fix" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
-      <h2
+      <SectionHeading
         id="the-fix"
         className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
       >
         Here is what we do next.
-      </h2>
+      </SectionHeading>
       <p className="mt-3 max-w-[60ch] text-muted">The same {COUNT} steps on every job, in this order.</p>
 
       {/* Phones and tablets: the list. */}
@@ -74,7 +76,7 @@ export function FixPan() {
           const last = i === STEPS.length - 1;
           return (
             <li key={s.title} className="relative grid grid-cols-[44px_minmax(0,1fr)] gap-4">
-              {!last && <span aria-hidden className="absolute top-[52px] -bottom-3.5 left-[22px] w-px bg-line-strong" />}
+              {!last && <span aria-hidden className={`${styles.connector} absolute top-[52px] -bottom-3.5 left-[22px] w-px bg-line-strong`} />}
               <span
                 aria-hidden
                 className={`grid size-11 place-items-center rounded-[14px] border font-display text-xl font-extrabold ${
@@ -86,6 +88,10 @@ export function FixPan() {
               <div>
                 <h3 className="mt-2 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-1 text-[15px] text-muted">{s.text}</p>
+                <p className="mt-2 flex items-start gap-2 text-[15px]">
+                  <ArrowRightIcon weight="bold" className="mt-1 size-4 shrink-0 text-accent-text" aria-hidden />
+                  {s.get}
+                </p>
               </div>
             </li>
           );
@@ -110,14 +116,14 @@ export function FixPan() {
                   <span>{s.get}</span>
                 </p>
               </div>
-              <div aria-hidden className="overflow-hidden rounded-[14px] border border-line bg-bg px-[18px] py-4 font-mono text-[13px] leading-[1.75] text-muted">
+              <div aria-hidden className="overflow-clip rounded-[14px] border border-line bg-bg px-[18px] py-4 font-mono text-[13px] leading-[1.75] text-muted">
                 <div className="truncate whitespace-pre font-medium text-text">{s.log.head}</div>
                 {s.log.lines.map((l) => (
                   <div key={l} className="truncate whitespace-pre">
                     {l}
                   </div>
                 ))}
-                <div className="truncate whitespace-pre text-accent-text">{s.log.end}</div>
+                <div className={`${styles.result} truncate whitespace-pre text-accent-text`}>{s.log.end}</div>
               </div>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { aboutLd, JsonLd, nodeCrumbs } from "@/components/JsonLd";
@@ -80,9 +81,9 @@ export default function About() {
           are `Section`'s own, and so is the marker placement: the heading and the sentence carry
           their own, and the card grid carries its own inside `LinkCards`. */}
       <section aria-labelledby="what-we-do" className="mt-16 md:mt-24">
-        <h2 id="what-we-do" className={`reveal-self ${h2}`}>
+        <SectionHeading id="what-we-do" className={h2}>
           What we work on
-        </h2>
+        </SectionHeading>
         {/* All three counted from src/content at build time, which is the only kind of number this
             page is allowed to print: the hubs rendered directly under this sentence, the services
             under them and the guides written against those. The sentence is phrased so no count

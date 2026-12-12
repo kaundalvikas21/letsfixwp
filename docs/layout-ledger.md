@@ -10512,3 +10512,17 @@ owner's design PDF points at. The owner chose "strict only at launch": `[context
 and the single build command runs `build:prod` only when `BRAND_STRICT=1` is set in Netlify's
 environment variables (scope it to Production at launch). Read by the shell, which sees Netlify's
 variables, because tsx does not pass them to `check-confirmed.ts`. Both branches checked with `sh`.
+
+## Motion / heading reveals: h1 paints first, one owner per heading (Task 113)
+
+Two findings from the code review of the heading reveal pass.
+
+| Finding | Fix | Where |
+| --- | --- | --- |
+| Every h1 sat at opacity 0 until the inline script ran and its observer fired, then faded over 720ms (880ms on the hero's second line). The h1 is the LCP element on inner routes | `TitleLine` no longer carries `data-rv-target`. Its line rises on CSS (`title-rise`, transform only, 0.45em inside the clip mask, 720ms, delay inline), painted from the first frame and dropped under reduced motion | `Headings.tsx`, `globals.css` |
+| A `SectionHeading` inside a block that reveals itself (closing band, FinalCta, Sound familiar?, Restored) rose on its own observer, ahead of the block's -15% trigger, and showed up already in place | The script skips such a heading in `scan` and rises it from the `io` callback in the same frame as its nearest revealing ancestor (`OWNER`). Top-level headings keep the `headings` observer | `layout.tsx` |
+
+Checked with a headless Chromium script, scrolled in 120px steps at 1440x900. On /pricing/ and /: the h1
+line has no `data-rv-target`, opacity 1 and `title-rise` (/pricing/ LCP is the h1 at 716ms); all 16
+clip headings end visible; each of the 4 nested ones starts its rise in the same millisecond as its
+ancestor. `npx tsc --noEmit`, `npm run check`, `npm run build` (99 routes) pass.

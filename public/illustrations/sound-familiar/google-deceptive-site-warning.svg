@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 224" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Deceptive site</title>
+  <desc id="desc">A warning shield blocks the way to a dimmed website.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="128" y="31" width="246" height="151" rx="9" fill="#25252A" stroke="#707079" stroke-width="2"/>
+    <path d="M129 54h244" stroke="#65656E"/><g fill="#96969F"><circle cx="140" cy="42" r="2"/><circle cx="149" cy="42" r="2"/><circle cx="158" cy="42" r="2"/></g>
+    <rect x="204" y="73" width="145" height="49" rx="4" fill="#393940"/><path d="M206 137h122m-122 13h93" stroke="#5F5F68" stroke-width="4"/>
+    <g data-part="shield">
+      <path d="M165 57q24 18 54 21v42c0 36-24 61-54 77-30-16-54-41-54-77V78q30-3 54-21Z" fill="#1C1C21" stroke="#18181B" stroke-width="8"/>
+    <path d="M165 57q24 18 54 21v42c0 36-24 61-54 77-30-16-54-41-54-77V78q30-3 54-21Z" fill="#FF5A36"/>
+    <path d="M165 69q19 13 43 18v33c0 27-17 49-43 65-26-16-43-38-43-65V87q24-5 43-18Z" stroke="#9D321F" stroke-width="2"/>
+    <path d="M165 98v33" stroke="#1C1C21" stroke-width="9"/><circle cx="165" cy="149" r="5" fill="#1C1C21"/>
+    </g>
+  </g>
+</svg>

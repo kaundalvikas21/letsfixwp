@@ -70,7 +70,7 @@ export function Finder({ index, labels, location }: { index: MatchCandidate[]; l
           for, can go unannounced; every answer after it is announced normally, which is why this
           reads as working. Nothing axe can see: the attribute is correct, the timing is not. The
           margin is conditional with the contents so an empty region takes no space. */}
-      <div aria-live="polite" className={show ? "mt-6" : undefined}>
+      <div aria-live="polite" className={show ? "finder-results mt-6" : undefined}>
         {show &&
           (results.length ? (
             <ul className="divide-y divide-line border-y border-line">

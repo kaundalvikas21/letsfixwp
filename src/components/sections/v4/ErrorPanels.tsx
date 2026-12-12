@@ -6,13 +6,12 @@ export type ErrorPanel = {
   id: string;
   /** The error in two or three words, the only thing a closed panel shows. */
   name: string;
-  /** The screen itself: a real capture when one exists, otherwise the panel the project already uses. */
+  /** Illustration paired with visible symptom text. */
   screen: ReactNode;
+  openScreen: ReactNode;
   icon: ReactNode;
   /** The software's own words, set in mono because they are a quote, not our copy. */
   quote: string | null;
-  /** True once a real capture exists: the capture already shows the words, so the panel stops setting them. */
-  captured: boolean;
   /** Shown instead of the quote when the screen has no words on it at all. */
   symptom: string;
   cause: string;
@@ -39,11 +38,7 @@ const track = (n: number, i: number, open: number) =>
  * theirs instead of waiting for it, which is the point of the section, and the page gives back one of
  * its two pin budgets along with about 3000px of scroll.
  *
- * The opening runs on --ease-spring, the stiffness 100 / damping 20 spring sampled into a CSS
- * linear() in globals.css. It is the same curve the hero words and the FAQ panels settle on, so the
- * panel arrives the way everything else on this page arrives, and it is a real spring rather than a
- * bezier approximating one. The name and the line under it follow it 80ms apart, and the error's own
- * words wait 200ms, so the words land once there is room rather than reflowing the whole way out.
+ * The grid leads the change. Labels become readable as soon as their panel has room.
  *
  * Each panel is one button with aria-expanded, stretched over the whole panel, the same shape the
  * plans rows use. Focus opens a panel as well as clicking it, so tabbing through the row reveals each
@@ -87,7 +82,7 @@ export function ErrorPanels({ panels }: { panels: ErrorPanel[] }) {
           "--cols": track(panels.length, active, OPEN),
         } as CSSProperties
       }
-      className="mt-10 grid h-[34rem] grid-cols-1 grid-rows-[var(--rows)] gap-2 transition-[grid-template-rows,grid-template-columns] duration-[640ms] ease-[var(--ease-spring)] md:mt-12 md:h-[30rem] md:grid-cols-[var(--cols)] md:grid-rows-1 md:gap-3 motion-reduce:transition-none"
+      className="mt-10 grid h-[34rem] grid-cols-1 grid-rows-[var(--rows)] gap-2 md:mt-12 md:h-[30rem] md:grid-cols-[var(--cols)] md:grid-rows-1 md:gap-3 md:motion-safe:transition-[grid-template-columns] md:motion-safe:duration-[var(--motion-duration-small)] md:motion-safe:ease-[var(--motion-ease)]"
     >
       {panels.map((p, i) => {
         const open = i === active;
@@ -95,28 +90,12 @@ export function ErrorPanels({ panels }: { panels: ErrorPanel[] }) {
         return (
           <li
             key={p.id}
-            style={shown ? { animationDelay: `${i * 55}ms` } : undefined}
             className={[
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[14px] border bg-surface-2",
               "transition-colors duration-300 ease-out",
               open ? "border-accent" : "border-line",
-              // No entrance until the row is in view, and none at all under reduced motion.
-              shown ? "motion-safe:animate-[rise_480ms_var(--ease-spring)_backwards]" : "opacity-0",
-              "motion-reduce:opacity-100!",
             ].join(" ")}
           >
-            {/* The screen fills the panel and is cropped by it, so a closed panel is a sliver of the
-                same screen rather than a different thing. A sliver crops to the left edge rather than
-                the middle: these screens set their words across the centre, and a 107px centre crop
-                lands halfway through one, which reads as broken rather than as a glimpse. The left
-                edge is the quiet part of all four. */}
-            <span
-              aria-hidden
-              className={`absolute inset-0 [&>span]:size-full ${open ? "[&>img]:object-center" : "[&>img]:object-left"}`}
-            >
-              {p.screen}
-            </span>
-
             {/* One stretched button per panel: the whole panel is the target, its accessible name is
                 just the screen's name, and the words below it are content rather than part of a
                 label that would read out as a paragraph. */}
@@ -135,31 +114,21 @@ export function ErrorPanels({ panels }: { panels: ErrorPanel[] }) {
               <span className="sr-only">{p.name}</span>
             </button>
 
-            {/* What you see. No capture written yet for this one (docs/image-todo.md), so the panel
-                sets the error's own words at the size the screen shows them. Never a div-built
-                browser window. */}
-            <span
-              aria-hidden
-              className={[
-                "pointer-events-none relative flex min-h-0 flex-1 items-center justify-center overflow-hidden text-center font-mono text-base leading-snug text-text md:text-xl",
-                "transition-opacity duration-300 ease-out motion-reduce:transition-none",
-                // flex-1 and min-h-0 let this shrink, but padding does not shrink with it: 40px of it
-                // plus a 68px strip does not fit the 74px a closed row gets at 375, and the strip
-                // overflowed the row and cut the chip in half. Closed, it has no padding to hold.
-                open ? "p-5 opacity-100 md:p-6" : "p-0 opacity-0",
-                open ? "delay-200" : "",
-              ].join(" ")}
-            >
-              {/* Once a real capture exists it is already showing the words, so the panel stops
-                  setting them on top of it. */}
-              {p.captured ? null : p.quote}
-            </span>
+            <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden">
+              <span
+                aria-hidden
+                data-collapsed={!open || undefined}
+                className={`group/illustration block min-h-0 w-full flex-1 overflow-hidden ${open ? "" : "md:[&>img]:scale-[1.35] md:[&>img]:object-cover"}`}
+              >
+                {open && shown ? p.openScreen : p.screen}
+              </span>
+              {open && p.quote && (
+                <span className="px-4 pb-3 text-center font-mono text-sm leading-snug text-text md:pb-5 md:text-base">
+                  {p.quote}
+                </span>
+              )}
+            </div>
 
-            {/* Solid --bg, not a scrim. It was --scrim at 0.72, which held its text fine over any
-                screen behind it, but all four graphics set their own caption across the bottom third,
-                exactly where this strip sits: "White Screen of Death" and "Failed to connect to MySQL
-                database" ghosted through it, beside our own name for the same screen. Opaque hides
-                whatever falls behind and takes --on-photo to 17:1 rather than 7.55:1. */}
             <span
               className={[
                 // p-3 stacked, not p-4, and no floor on the height there: a closed row is 74px tall
@@ -192,40 +161,11 @@ export function ErrorPanels({ panels }: { panels: ErrorPanel[] }) {
                   open ? "min-w-0 flex-1" : "min-w-0 flex-1 md:absolute md:w-0 md:overflow-hidden"
                 }
               >
-                {/* Each line has its own clip box and travels its full height, so it comes up from
-                    under the edge of the strip instead of appearing on the spot. translate-y-full is
-                    the line's own height, whatever the type is doing at that breakpoint. */}
-                <span aria-hidden className="block overflow-hidden">
-                  <span
-                    className={[
-                      "block font-display text-lg leading-tight font-extrabold tracking-[-0.03em] whitespace-nowrap text-on-photo md:text-2xl",
-                      // Two or three words that never wrap, so no opening width can drag this one
-                      // through a re-flow on its way in.
-                      "transition-[opacity,translate] delay-[420ms] duration-[420ms] ease-[var(--ease-spring)] motion-reduce:transition-none motion-reduce:delay-0",
-                      open ? "translate-y-0 opacity-100" : "md:translate-y-full md:opacity-0",
-                    ].join(" ")}
-                  >
-                    {p.name}
-                  </span>
+                <span aria-hidden className="block overflow-hidden whitespace-nowrap font-display text-lg leading-tight font-extrabold tracking-[-0.03em] text-on-photo md:text-2xl">
+                  {p.name}
                 </span>
-                {/* What it usually means, in the frame and under the name rather than in a strip
-                    below the row. It is the guide's own most likely cause, so this section cannot
-                    drift from the guide it sends people to. */}
-                <span id={descId} className={open ? "mt-1.5 block overflow-hidden" : "mt-1.5 hidden overflow-hidden md:block"}>
-                  <span
-                    className={[
-                      "block text-[15px] leading-relaxed text-on-photo",
-                      // A wrapping sentence, and while the panel is widening it re-wraps on every
-                      // frame, which is what read as jerky. Its delay is the width's own duration to
-                      // the millisecond, so it never starts while the box it wraps into is still
-                      // changing size. The name goes first because it cannot re-wrap at all, which
-                      // is what makes the two read as one move rather than a wait.
-                      "transition-[opacity,translate] delay-[640ms] duration-[420ms] ease-[var(--ease-spring)] motion-reduce:transition-none motion-reduce:delay-0",
-                      open ? "translate-y-0 opacity-100" : "md:translate-y-full md:opacity-0",
-                    ].join(" ")}
-                  >
-                    {p.quote ? p.cause : `${p.symptom}. ${p.cause}`}
-                  </span>
+                <span id={descId} className={open ? "mt-1.5 block text-[15px] leading-relaxed text-on-photo" : "hidden"}>
+                  {p.quote ? p.cause : `${p.symptom}. ${p.cause}`}
                 </span>
               </span>
             </span>

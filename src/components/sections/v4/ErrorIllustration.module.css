@@ -1,0 +1,69 @@
+.scene,
+.scene svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Let the opening panel gain some width before the detail starts moving. */
+@media (prefers-reduced-motion: no-preference) {
+  .scene [data-part="page-content"] {
+    animation: blank-out 440ms ease-in 220ms backwards;
+  }
+
+  .scene [data-part="trace"] {
+    stroke-dasharray: 1;
+    animation: trace-line 300ms ease-out 220ms backwards;
+  }
+
+  .scene [data-part="halt"] {
+    animation: halt 260ms ease-out 520ms;
+  }
+
+  .scene [data-part="cable"] {
+    transform-origin: 172px 119px;
+    animation: disconnect 400ms ease-out 220ms backwards;
+  }
+
+  .scene [data-part="spark"] {
+    animation: spark 180ms ease-out 415ms backwards;
+  }
+
+  .scene [data-part="shield"] {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: shield-up 420ms ease-out 220ms backwards;
+  }
+}
+
+@keyframes blank-out {
+  from { opacity: 0.85; }
+  to { opacity: 0; }
+}
+
+@keyframes trace-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes halt {
+  30% { transform: translateX(-4px); }
+  65% { transform: translateX(2px); }
+}
+
+@keyframes disconnect {
+  0%, 30% { transform: scaleX(1.2); }
+  72% { transform: scaleX(0.96); }
+  100% { transform: scaleX(1); }
+}
+
+@keyframes spark {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shield-up {
+  from { opacity: 0; transform: translateY(22px) scale(0.88); }
+  75% { opacity: 1; transform: translateY(-2px) scale(1.02); }
+  to { transform: none; }
+}

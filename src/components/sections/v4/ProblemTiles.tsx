@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import { hasScreen, Photo } from "@/components/Photo";
@@ -128,12 +129,12 @@ const categories = [...new Set(ordered.map((t) => t.category))];
 export function ProblemTiles() {
   return (
     <section aria-labelledby="pick-your-problem" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
-      <h2
+      <SectionHeading
         id="pick-your-problem"
         className="max-w-[18ch] font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
       >
         Pick your problem. We take it from there.
-      </h2>
+      </SectionHeading>
       <p className="mt-3 max-w-[60ch] text-muted">Each card opens the fix for that exact error.</p>
       <TileGrid tiles={ordered} categories={categories} />
 

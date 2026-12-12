@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/Headings";
 import { siCloudflare, siCpanel, siElementor, siGutenberg, siMysql, siPhp, siWoocommerce, siWordpress } from "simple-icons";
 import { LogoMarquee } from "./LogoMarquee";
 
@@ -50,9 +51,9 @@ const logos = LOGOS.map((icon) => (
 export function Logos() {
   return (
     <section aria-labelledby="repair-sites-on" className="reveal mx-auto max-w-page px-4 py-8 md:px-6 md:py-10">
-      <h2 id="repair-sites-on" className="text-center text-base font-medium text-muted">
+      <SectionHeading id="repair-sites-on" className="text-center text-base font-medium text-muted">
         We repair sites running on
-      </h2>
+      </SectionHeading>
       <LogoMarquee logos={logos} />
     </section>
   );

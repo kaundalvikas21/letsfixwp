@@ -29,7 +29,8 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
  * accessibility tree or in the way of a click.
  */
 
-const PIXEL_BUDGET = 2.4e6;
+// The rays are soft light. Upscale their texture, keeping the photograph and text at native resolution.
+const PIXEL_BUDGET = 96_000;
 const TAU = Math.PI * 2;
 
 export type RayOrigin = "top-right" | "top-left" | "bottom-right" | "bottom-left" | "right" | "left";
@@ -437,6 +438,7 @@ export function SideRays({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!visible || !pageVisible || reduced || !settingsRef.current.followMouse) return;
       const rect = container.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
