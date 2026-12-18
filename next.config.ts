@@ -18,6 +18,12 @@ if (unconfirmed.length) {
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  images: {
+    // ponytail: dev skips the optimizer (cold transcodes were the blank-then-pop); check srcset and sizes on `npm run build && npm start`.
+    unoptimized: process.env.NODE_ENV === "development",
+    // No source is wider than 1774px, so 2048 and 3840 were the same pixels encoded twice.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+  },
   async redirects() {
     return redirects;
   },

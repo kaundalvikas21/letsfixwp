@@ -4,10 +4,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { easingCss } from "../tokens";
 
 const glide = "cubic-bezier(.77,0,.175,1)";
+// Every scene's first cue is at 160ms or later, so the opening was dead air after a page that had
+// already waited for hydration. Shifting every cue by the earliest one keeps each scene's spacing.
+const lead = 160;
 
 function animatePart(part: SVGElement | HTMLElement) {
   const { effect, to, at, ms } = part.dataset;
-  const timing = { delay: Number(at), duration: Number(ms), fill: "both" as const };
+  const timing = { delay: Math.max(0, Number(at) - lead), duration: Number(ms), fill: "both" as const };
   const animate = (frames: Keyframe[], easing = easingCss) =>
     part.animate(frames, { ...timing, easing });
 
@@ -105,11 +108,9 @@ export function Playback({ children }: { children: ReactNode }) {
         reset();
         started = false;
       } else if (visible && loaded && !started && pending === undefined) {
-        // Leave the first render and hydration free to finish. Bound the wait
-        // during a continuous scroll, and recheck visibility before starting.
-        pending = window.requestIdleCallback
-          ? window.requestIdleCallback(begin, { timeout: 150 })
-          : window.setTimeout(begin, 0);
+        // One frame, not an idle slot: this effect runs after hydration, and the idle
+        // wait was the full 150ms timeout on every load. Recheck visibility on start.
+        pending = requestAnimationFrame(begin);
       }
     }
 
@@ -148,8 +149,7 @@ export function Playback({ children }: { children: ReactNode }) {
       disposed = true;
       observer.disconnect();
       if (pending !== undefined) {
-        if (window.cancelIdleCallback) window.cancelIdleCallback(pending);
-        else window.clearTimeout(pending);
+        cancelAnimationFrame(pending);
       }
       reduced.removeEventListener("change", sync);
       replay.removeEventListener("click", restart);
