@@ -1,5 +1,11 @@
 # Image to-do
 
+> **2026-12-18 cleanup.** The old photograph set is deleted from `public/`: every file in
+> `site_images/services/` except `cables.jpg`, plus `Meetings.png`, `While_we_work.png`, `Handover.png`,
+> `bento-guarantee.jpg`, `bento-keyboard.jpg`, `hero-console-bg.jpg` and `final-cta.jpg`. Pages now use
+> `public/hero-illustrations/` and `site_images/company/`. `src/content/photos.ts` keeps only `cables`
+> and `hero-background`. Entries below that name the deleted frames are history, not live slots.
+
 Every placeholder on the v3 variation, with the art direction its real photograph has to satisfy
 (docs/section-contract.md rule 7, design-system/letsfixwp-v3/MASTER.md under Imagery).
 

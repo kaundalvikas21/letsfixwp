@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import Image from "next/image";
-import { photos, type PhotoId } from "@/content/photos";
+import { photos, type Photo as PhotoData, type PhotoId } from "@/content/photos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -22,7 +22,7 @@ export function Photo({
   preload?: boolean;
   className?: string;
 }) {
-  const p = photos[id];
+  const p: PhotoData = photos[id];
   return (
     <Image
       src={p.src}
@@ -32,7 +32,7 @@ export function Photo({
       sizes={sizes}
       loading={preload ? "eager" : undefined}
       fetchPriority={preload ? "high" : undefined}
-      style={"focus" in p ? { objectPosition: p.focus } : undefined}
+      style={p.focus ? { objectPosition: p.focus } : undefined}
       className={cn("size-full object-cover", className)}
     />
   );

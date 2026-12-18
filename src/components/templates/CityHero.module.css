@@ -1,0 +1,142 @@
+.hero {
+  background: var(--bg);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+/* Scale the artwork, road and pin together so their coordinates stay aligned. */
+.scene {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  translate: 0 -50%;
+  width: 200cqh;
+  aspect-ratio: 2;
+  transform-origin: 65% 54%;
+}
+
+.scene img {
+  width: 100%;
+  height: 100%;
+}
+
+.spark,
+.arrival {
+  position: absolute;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Set the opening crop before first paint, including on a cached reload. */
+  :global(.reveal-js) .backdrop:not([data-settled]) .scene {
+    transform: scale(1.06);
+  }
+
+  .backdrop[data-settled] .scene {
+    transition: transform 1200ms var(--motion-ease);
+  }
+
+  /* Demoting these layers on the last frame repainted the map underneath.
+     Keep just the three small sprites composited, never the full scene. */
+  .spark,
+  .arrival {
+    will-change: transform, opacity;
+  }
+}
+
+.spark {
+  top: 0;
+  left: 0;
+  width: calc(100% * 100 / 1774);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, white 10%, #ffe69e 15%, #ff8b24aa 26%, transparent 65%);
+}
+
+.spark + .spark {
+  background: radial-gradient(circle, #fff2aeaa 5%, #ff9c4188 14%, transparent 46%);
+}
+
+.arrival {
+  width: calc(100% * 40 / 1774);
+  aspect-ratio: 2.5;
+  border-radius: 50%;
+  border: 1px solid #fff3cb;
+  background: radial-gradient(ellipse, #ffda86aa, #ff8d2433 60%, #ffb346bb);
+  box-shadow: 0 0 .6cqw #ff831d;
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(12 12 14 / 90%) 3%, rgb(12 12 14 / 85%) 33%,
+    rgb(12 12 14 / 78%) 44%, rgb(12 12 14 / 60%) 50%, rgb(12 12 14 / 8%) 61%, transparent 72%);
+}
+
+/* Fade the skyline behind the heading without dimming the team. */
+@media (min-width: 48rem) {
+  .scene {
+    mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 34%) 27%, black 42%);
+  }
+
+  .backdrop::after {
+    background: linear-gradient(90deg, var(--bg) 34%, rgb(12 12 14 / 78%) 44%,
+      rgb(12 12 14 / 60%) 50%, rgb(12 12 14 / 8%) 61%, transparent 72%);
+  }
+}
+
+@media (min-width: 48rem) {
+  /* The 2:1 panorama occupies the right two thirds at the standard height. */
+  .hero {
+    min-height: calc(100vw / 3);
+    padding-block: clamp(2rem, 3.75vw, 3.375rem);
+  }
+
+  .hero h1 {
+    max-width: min(50vw, 42rem);
+    font-size: clamp(2.125rem, 4.35vw, 3.5rem);
+  }
+
+  .hero p {
+    max-width: min(43ch, 40vw);
+  }
+}
+
+/* Taller tablet copy would otherwise zoom the office under the buttons. */
+@media (48rem <= width < 64rem) {
+  .backdrop {
+    top: auto;
+    height: min(100%, 40vw);
+    mask-image: linear-gradient(to bottom, transparent, black 12%);
+  }
+}
+
+@media (width < 48rem) {
+  /* Keep the pin and developers below the buttons. Show the full skyline on the directory. */
+  .hero {
+    --scene-height: 56vw;
+    padding-bottom: calc(var(--scene-height) + 3vw);
+  }
+
+  .directory {
+    --scene-height: 50vw;
+  }
+
+  .backdrop {
+    top: auto;
+    height: var(--scene-height);
+  }
+
+  .backdrop::after {
+    background: linear-gradient(to bottom, var(--bg), rgb(12 12 14 / 15%) 10%, transparent 15%,
+      transparent 91%, rgb(12 12 14 / 14%));
+  }
+}

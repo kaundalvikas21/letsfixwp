@@ -5,7 +5,7 @@ import { videoCaption, VideoSlotBox } from "@/components/VideoFrame";
 import { CLOSING_ASK, primaryCtaFor } from "@/config/cta";
 import { getGuide } from "@/content";
 import { testimonials } from "@/content/testimonials";
-import { servicePhotos } from "@/content/photos";
+import { heroArt } from "@/content/hero-art";
 import type { Service } from "@/content/schema";
 import { cn } from "@/lib/utils";
 import { ReadingRail } from "./ReadingRail";
@@ -34,13 +34,9 @@ export function ServiceTemplate({ service: s }: { service: Service }) {
   return (
     <div data-intent={s.intent} className={cn(page, pageYMasthead)}>
       <JsonLd data={[serviceLd(s), faqLd(s.faqs)]} />
-      {/* The 7/5 split is gone: the service's night frame is the band now, not a picture in the
-          right-hand five columns. No lead inside it, which is the same reason the old header had no
-          subtext, the shortest line in the content is 25+ words and the hero cap is 20, so
-          service.summary still renders as the lead paragraph below. */}
       <PageMasthead
         crumbs={nodeCrumbs(s.path)}
-        photo={servicePhotos[s.id]}
+        illustration={heroArt[s.id]}
         title={s.h1}
         actions={
           <>

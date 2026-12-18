@@ -10526,3 +10526,13 @@ Checked with a headless Chromium script, scrolled in 120px steps at 1440x900. On
 line has no `data-rv-target`, opacity 1 and `title-rise` (/pricing/ LCP is the h1 at 716ms); all 16
 clip headings end visible; each of the 4 nested ones starts its rise in the same millisecond as its
 ancestor. `npx tsc --noEmit`, `npm run check`, `npm run build` (99 routes) pass.
+
+## Assets / unused photographs removed (Task 114)
+
+The new hero illustrations and `site_images/company/` art replaced the old photograph set, which left
+`servicePhotos`, `hubPhotos`, `deliveryPhoto` and `hubBanners` in `src/content/photos.ts` with no
+readers. Deleted: 18 files in `public/site_images/services/` (all but `cables.jpg`), 7 in
+`public/site_images/` (the three /about/ stations, both bento frames, `hero-console-bg`, `final-cta`) and
+the five create-next-app SVGs in `public/`, about 2 MB in all. `photos.ts` keeps `cables` (CompareTemplate,
+GuaranteeHeading) and `hero-background` (home hero). The unused `banner` branch in `LinkCards` and the
+`--card-scrim` token it alone used are gone.

@@ -37,13 +37,11 @@ export function SymptomCheck({ items, className }: { items: readonly string[]; c
                 className="flex min-h-14 w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-200 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent"
               >
                 <span className="flip-tick" aria-hidden>
-                  <span>
-                    <span data-face="off">
-                      <CheckIcon weight="bold" className="size-4 text-line-strong" />
-                    </span>
-                    <span data-face="on">
-                      <CheckIcon weight="bold" className="size-4" />
-                    </span>
+                  <span data-face="off">
+                    <CheckIcon weight="bold" className="size-4 text-line-strong" />
+                  </span>
+                  <span data-face="on">
+                    <CheckIcon weight="bold" className="size-4" />
                   </span>
                 </span>
                 <span className={cn("min-w-0 [overflow-wrap:anywhere] text-[15px] leading-snug transition-colors duration-200", pressed ? "text-text" : "text-muted")}>

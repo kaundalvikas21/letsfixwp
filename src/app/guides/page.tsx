@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BookLink, ChatButton, CheckLink } from "@/components/Cta";
 import { Finder, type FinderLabels } from "@/components/Finder";
 import { collectionLd, JsonLd, nodeCrumbs } from "@/components/JsonLd";
-import { Breadcrumbs, ClosingBand, h1, h2, page, pageY } from "@/components/templates/parts";
+import { Breadcrumbs, ClosingBand, IllustratedHero, h1, h2, page, pageY } from "@/components/templates/parts";
 import { routes } from "@/config/routes";
 import { guides, guidesFor, matchIndex, services } from "@/content";
 import { hubIcon } from "@/content/icons";
@@ -83,28 +83,16 @@ export default function GuidesIndex() {
       />
       <Breadcrumbs items={nodeCrumbs(routes.guides)} />
 
-      {/* Headline and lead on the left seven columns, the search control on the right five. The h1
-          paints at once, because it is the LCP element and an element at opacity 0 is not painted;
-          the lead, then the control, then the measure rise under it, 70ms apart, which is the order
-          the page is read in. Stacked, each follows the one above and nothing moves sideways.
-
-          The control sits in a card now rather than floating in the column. It is the one thing on
-          this page a visitor is meant to use, and a bare label over a bare input in an empty five
-          column well read as a leftover rather than an instrument. */}
-      <header className="mt-6 lg:mt-8">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <PageHeading className={h1}>Knowledge Base</PageHeading>
-            <p className="rise-in mt-5 max-w-[58ch] text-lg text-muted" style={{ animationDelay: "70ms" }}>
-              Every error we have written up. Find the message on your screen and what is safe to try.
-            </p>
+      <header>
+        <IllustratedHero scene="diagnosis">
+          <PageHeading className={h1}>Knowledge Base</PageHeading>
+          <p className="rise-in mt-5 max-w-[58ch] text-lg text-muted" style={{ animationDelay: "70ms" }}>
+            Every error we have written up. Find the message on your screen and what is safe to try.
+          </p>
+          <div className="rise-in mt-6 rounded-[14px] border border-line bg-surface p-5 shadow-card" style={{ animationDelay: "140ms" }}>
+            <Finder index={matchIndex} labels={finderLabels} location="guides-index" />
           </div>
-          <div className="rise-in lg:col-span-5" style={{ animationDelay: "140ms" }}>
-            <div className="rounded-[14px] border border-line bg-surface p-5 shadow-card">
-              <Finder index={matchIndex} labels={finderLabels} location="guides-index" />
-            </div>
-          </div>
-        </div>
+        </IllustratedHero>
 
         {/* The /compare/ header's measure, at three cells instead of two. No border and no surface
             on a cell: a bordered three-up is the shape rule 6 names, and a hairline above the row

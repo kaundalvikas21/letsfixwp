@@ -9,10 +9,8 @@ import { VideoFrame } from "@/components/VideoFrame";
 import { brand } from "@/config/brand";
 import { hubIdOf, hubNodes, routes } from "@/config/routes";
 import { cities, guides, services } from "@/content";
+import { heroArt, heroImagePath } from "@/content/hero-art";
 import { hubLead } from "@/content/hubs";
-import { hubIcon } from "@/content/icons";
-import { hubBanners } from "@/content/photos";
-import { servicePhotos } from "@/content/photos";
 import { cn } from "@/lib/utils";
 
 const description = "WordPress engineers for sites that are down, hacked or slow, plus care plans and development.";
@@ -23,44 +21,14 @@ export const metadata: Metadata = {
   alternates: { canonical: routes.about },
 };
 
-/**
- * /about/. Layout family: masthead over a full-width photographic band.
- *
- * Deliberately not any of the site's four split headers (the hub's 6/5 lead block, the guide's 8/4
- * error-and-capture, the knowledge base's 7/5 lead-and-instrument, the guarantee's 7/5 column and
- * card). Nothing sits beside this photograph: the words run the full 1152px spine and the picture
- * runs under them at the same width, because the photograph here is not an illustration of a
- * product or an error, it is the only evidence on the page of who does the work. A band wider than
- * the frame it crops is the shape that reads as a masthead rather than as a hero asset parked in a
- * column.
- *
- * The page was a 47-line stack in a `max-w-3xl` column with no image at all, and it closed on a
- * `sm:grid-cols-3` definition list over the three `remoteDelivery` entries, which is the three equal
- * cards contract rule 6 bans outright. It runs on the bare `page` spine now, the same left edge as
- * the hubs, the guides and the knowledge base, with every measure capped in `ch` rather than by
- * narrowing the container.
- *
- * Nothing on this page is asserted about the world. The counts under "What we work on" are
- * `hubNodes`, `services` and `guides` counted at build time, so they cannot drift from what the site
- * actually holds; there is no years-in-business line, no team size, no client volume and no
- * testimonial, because none of those exist in `src/content` as a confirmed fact.
- */
 export default function About() {
   return (
     <div className={cn(page, pageYMasthead)}>
       <JsonLd data={aboutLd({ name: `About ${brand.name}`, description, path: routes.about })} />
-      {/* The words sit ON the photograph rather than above it, which is what makes this a masthead
-          and not a lead block with a picture parked under it. Every reason this shape holds, and
-          every number measured for it, now lives on `PageMasthead` in parts.tsx, because the other
-          four templates run it too. The only thing left here is what is true of this page alone:
-          the picture is not decorative. On a page whose job is to say who we are, hands at a
-          keyboard under one warm light are content, and no sentence beside the band describes them.
-          The fix hub's `emergency` frame was tried first and is cold, mostly a dark mass at this
-          crop, which on a dark page reads as a hole. */}
       <PageMasthead
         crumbs={nodeCrumbs(routes.about)}
-        photo={servicePhotos["hire-developer"]}
-        decorative={false}
+        minH="md:min-h-0"
+        className="border-b border-line"
         title={`About ${brand.name}`}
         lead="We fix WordPress sites that are down, hacked or slow, look after them afterwards, and build new ones."
         actions={
@@ -103,10 +71,7 @@ export default function About() {
               href: h.path,
               title: h.title,
               summary: hubLead[hubIdOf(h.path)],
-              icon: hubIcon[hubIdOf(h.path) as keyof typeof hubIcon],
-              // Four of the six have one; the other two keep the icon they always had. See
-              // hubBanners in src/content/photos.ts for why the map is partial.
-              banner: hubBanners[hubIdOf(h.path)],
+              illustration: heroImagePath(heroArt[hubIdOf(h.path)]),
             }))}
           />
         </div>
@@ -187,20 +152,6 @@ export default function About() {
         <RemoteTrack />
       </Section>
 
-      {/* A reserved video slot, and the only new section on this page. It sits directly after the
-          three stations rather than under the masthead: the reader has just been told how a job runs,
-          and the question that follows is show me. Under the masthead it would instead land inside the
-          first viewport at 1440 and compete with the trust strip's count, which is the measurement
-          that moved that strip down in the first place.
-
-          Nothing beside it and no text column, so it does not become a third image-plus-text split on
-          a page whose masthead is already photographic. The frame holds its own 16/10 box, so filling
-          the slot later shifts nothing on the page.
-
-          This page is the right host because its photograph is the one image on the site that is
-          evidence rather than decoration (`decorative={false}` above, the only such masthead). A clip
-          of the work being done is the next increment of the same evidence, and /about/ carries no
-          LCP risk: it is below the fold on a page nobody arrives at mid-emergency. */}
       <Section id="watch" title="Watch a rescue">
         <VideoFrame id="how-a-rescue-runs" className="reveal-self" />
       </Section>

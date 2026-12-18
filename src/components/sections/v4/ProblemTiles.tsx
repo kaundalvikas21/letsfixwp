@@ -1,9 +1,8 @@
 import { SectionHeading } from "@/components/Headings";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
-import { hasScreen, Photo } from "@/components/Photo";
 import { getGuide, getService, matchIndex } from "@/content";
-import { servicePhotos } from "@/content/photos";
+import { guideArt, heroArt, heroImagePath, type HeroScene } from "@/content/hero-art";
 import { HUB_LABELS, nodeByPath, routes } from "@/config/routes";
 import { urgencyIcon } from "@/components/templates/parts";
 import { TileGrid, type Tile } from "@/components/motion/interactions/TileGrid";
@@ -13,13 +12,22 @@ import { brand } from "@/config/brand";
 
 const keyOf = (r: { serviceSlug: string; guideSlug?: string }) => `${r.serviceSlug}:${r.guideSlug ?? ""}`;
 
-// Every problem the matcher knows, as a tile. A guide is one error; a fix service is the family it
-// belongs to. Critical guides get the taller tile with a real image behind the words.
+// Neighbouring guides can share a hero. Distinguish their symptoms in the grid
+// with other illustrations from the same set, leaving page heroes unchanged.
+const tileScenes: Partial<Record<string, HeroScene>> = {
+  "php-fatal-error": "repair",
+  "syntax-error": "code",
+  "503-service-unavailable": "overload",
+  "redirect-hack": "security",
+  "theme-broken": "theme",
+  "php-upgrade-broke-site": "developer",
+};
+
 const tiles: Tile[] = matchIndex.map((c) => {
   const service = getService(c.serviceSlug)!;
   const guide = c.guideSlug ? getGuide(c.guideSlug) : undefined;
   const critical = guide?.urgency === "critical";
-  const capture = guide ? `/screens/${guide.image.slot}.png` : "";
+  const scene = guide ? tileScenes[guide.slug] ?? guideArt(guide) : heroArt[service.id];
   const title = guide?.title ?? service.title;
   const symptom = (guide?.symptoms ?? service.symptoms)[0];
   // The urgency mark, on all three levels rather than only critical. Three shapes in the one accent,
@@ -44,70 +52,35 @@ const tiles: Tile[] = matchIndex.map((c) => {
     node: (
       <a
         href={guide ? routes.guide(guide.slug) : service.path}
-        // Hover is earned here: the tile is a link. Three signals, all inside the world's rules.
-        // The lift is --shadow-lift, the token DESIGN.md reserves for a link answering the pointer.
-        // The arrow travels, the same "this is a door, not a label" move the closing CTA already
-        // makes. The photograph breathes behind the clip. Nothing changes layout and nothing but
-        // transform and opacity animates, so the grid never reflows under the cursor. Keyboard gets
-        // the identical treatment through focus-visible, and reduced motion keeps the lift but drops
-        // the movement. Note the cancels are scale-100 and translate-none, not transform-none:
-        // Tailwind v4 emits these utilities as the `scale` and `translate` properties, so a
-        // transform-none override silently does nothing.
-        // `opacity` joins the transition because the grid dims every tile but the one under the
-        // pointer (`tile-focus` in globals.css). Named properties, never `transition-all`.
-        className={`group relative flex size-full flex-col justify-end overflow-hidden rounded-[14px] border border-line p-5 hover:shadow-lift focus-visible:shadow-lift transition-[box-shadow,opacity] duration-200 motion-reduce:transition-none ${
+        className={`group flex h-full flex-col rounded-[14px] border border-line p-5 transition-[box-shadow,opacity] duration-200 hover:shadow-lift focus-visible:shadow-lift motion-reduce:transition-none ${
           critical ? "bg-surface-2" : "bg-surface"
         }`}
       >
-        {critical &&
-          (hasScreen(capture) ? (
-            <Image src={capture} alt="" width={1600} height={1000} sizes="(min-width: 1024px) 30vw, 92vw" className="absolute inset-0 size-full object-cover transition-[scale] duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:scale-100!" />
-          ) : (
-            // No capture yet (docs/image-todo.md): the service's own night frame stands in, so the
-            // tile still reads as a screen you would recognise rather than an empty box.
-            <Photo id={servicePhotos[service.id]} decorative sizes="(min-width: 1024px) 30vw, 92vw" className="absolute inset-0 transition-[scale] duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:scale-100!" />
-          ))}
-        {/* Flat scrim, never a gradient. --text over it measures 5.6:1 against the brightest photo,
-            which is why both lines on an image tile use --text and not --muted (2.55:1 there). */}
-        {critical && <span aria-hidden className="absolute inset-0 bg-photo-scrim" />}
-        <span className="relative flex items-start justify-between gap-3">
-          {/* In flow beside the title rather than floated over the tile: the tile is `justify-end`
-              and only 9rem tall, so its content already sits against the bottom and an absolutely
-              placed mark would land on whatever the top edge is clipping. */}
-          {Mark && <Mark weight="duotone" aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-text" />}
-          <span className="line-clamp-2 flex-1 font-display text-lg leading-tight font-bold text-balance">{title}</span>
+        <span className="relative mb-4 flex justify-center">
+          {Mark && <Mark weight="duotone" aria-hidden className="absolute left-0 top-0 size-5 text-accent-text" />}
+          <Image
+            src={heroImagePath(scene)}
+            alt=""
+            width={1200}
+            height={800}
+            sizes="240px"
+            className="h-40 w-60 max-w-[calc(100%-2.5rem)] object-contain transition-transform duration-300 ease-out group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:scale-100! motion-reduce:transition-none"
+          />
           <ArrowUpRightIcon
             weight="duotone"
-            className="mt-1 size-5 shrink-0 text-accent-text transition-[translate] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:translate-none!"
+            className="absolute right-0 top-0 size-5 text-accent-text transition-[translate] duration-150 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:translate-none!"
             aria-hidden
           />
         </span>
-        {/* One of three, in this order. The literal error string where the guide has one that is not
-            just its title again; the size of the family on a service tile; the first symptom
-            otherwise, which is what every tile used to show.
-
-            The mono line clamps at two rather than three, because an error string runs longer than a
-            symptom and the tile is a fixed 9rem that clips from the top. It goes ember under the
-            pointer, which is the whole reward: the string you are staring at lights up. */}
+        <span className="font-display text-lg leading-tight font-bold text-balance">{title}</span>
         {errorLine ? (
-          <span
-            // The ember on hover goes to the flat tiles only, and that is a measurement rather than
-            // a preference: over the photo scrim ember measures 2.76:1, under the 4.5 a 13.5px line
-            // needs. It is the same trap the scrim comment above records for --muted. On a flat tile
-            // it is 5.93:1 on --surface, so the reward lands where it is legal. An image tile already
-            // has its own reward, which is the photograph breathing behind the words.
-            className={`relative mt-2 line-clamp-2 font-mono text-[13.5px] leading-snug transition-colors duration-200 motion-reduce:transition-none ${
-              critical ? "text-text" : "text-muted group-hover:text-accent-text group-focus-visible:text-accent-text"
-            }`}
-          >
+          <span className="mt-2 line-clamp-2 font-mono text-[13.5px] leading-snug text-muted transition-colors duration-200 group-hover:text-accent-text group-focus-visible:text-accent-text motion-reduce:transition-none">
             {errorLine}
           </span>
-        ) : family ? (
-          <span className={`relative mt-2 text-[15px] ${critical ? "text-text" : "text-muted"}`}>
-            {family} errors in this family
-          </span>
         ) : (
-          <span className={`relative mt-2 line-clamp-3 text-[15px] ${critical ? "text-text" : "text-muted"}`}>{symptom}</span>
+          <span className="mt-2 line-clamp-3 text-[15px] text-muted">
+            {family ? `${family} errors in this family` : symptom}
+          </span>
         )}
       </a>
     ),
