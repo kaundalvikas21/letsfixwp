@@ -134,11 +134,20 @@ const revealScript = `(function(){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)');
   function motionBack(e){if(!e.matches)root.classList.remove('reveal-js');}
   reduce.addEventListener?reduce.addEventListener('change',motionBack):reduce.addListener(motionBack);
-  var seen=new WeakSet();
+  var seen=new WeakSet(),fresh=new WeakSet();
+  // A target's first report says where it was when observed. Already on screen (top of a short page,
+  // a reload that restores a scroll position) means the reader never travelled to it: show it at
+  // once, with its decoded images, rather than hold it blank for an entrance it never had.
+  function onScreen(e){var r=e.boundingClientRect;return fresh.delete(e.target)&&r.top<innerHeight&&r.bottom>0;}
+  function show(el){
+    try{el.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none'}],{duration:0,fill:'forwards'});}
+    catch(err){root.classList.remove('reveal-js');}
+  }
   // Observe the stationary heading mask. A wrapped heading travels just one line.
   var headings=new IntersectionObserver(function(entries){
     for(var i=0;i<entries.length;i++){
       var entry=entries[i],mask=entry.target;
+      if(onScreen(entry)){headings.unobserve(mask);show(mask.firstElementChild);continue;}
       if(!entry.isIntersecting||entry.intersectionRatio<0.2)continue;
       headings.unobserve(mask);
       if(reduce.matches||!root.classList.contains('reveal-js'))continue;
@@ -170,6 +179,13 @@ const revealScript = `(function(){
   var io=new IntersectionObserver(function(es){
     for(var i=0;i<es.length;i++){
       var e=es[i],el=e.target,repeat=el.hasAttribute('data-rv-repeat'),a,j;
+      if(onScreen(e)){
+        if(!repeat)io.unobserve(el);
+        show(el.getAttribute('data-rv-target')==='child'?el.firstElementChild:el);
+        var hs0=el.querySelectorAll(HEAD);
+        for(j=0;j<hs0.length;j++)if(hs0[j].parentElement.closest(OWNER)===el)show(hs0[j].firstElementChild);
+        continue;
+      }
       if(!e.isIntersecting){
         if(repeat){a=el.getAnimations();for(j=0;j<a.length;j++)a[j].cancel();}
         continue;
@@ -198,6 +214,7 @@ const revealScript = `(function(){
       var el=n[i];
       if(seen.has(el))continue;
       seen.add(el);
+      fresh.add(el);
       if(!el.matches(HEAD))io.observe(el);
       else if(!el.parentElement.closest(OWNER))headings.observe(el);
     }

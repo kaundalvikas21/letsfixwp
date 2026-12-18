@@ -10536,3 +10536,44 @@ readers. Deleted: 18 files in `public/site_images/services/` (all but `cables.jp
 the five create-next-app SVGs in `public/`, about 2 MB in all. `photos.ts` keeps `cables` (CompareTemplate,
 GuaranteeHeading) and `hero-background` (home hero). The unused `banner` branch in `LinkCards` and the
 `--card-scrim` token it alone used are gone.
+
+## Assets / images no longer arrive late in dev (Task 115)
+
+On `npm run dev`, images across the site sat as empty boxes and then appeared all at once. Measured
+before the change: a cached variant took 2 to 25ms but was served `STALE` with `max-age=0`, so the
+browser revalidated it on every load and the server queued a background re-transcode. Any variant not
+made yet (a new route, a window resize or a DPR change) was transcoded while the box stayed empty:
+220 to 260ms for hero art, 756ms for the 7.4 MB `white-screen-of-death.png`, and 7.0s for the first
+image after `next start` (sharp cold start). A warm production build was already fast: LCP on
+/wordpress-fix/ was 168ms.
+
+- `next.config.ts` sets `images.unoptimized` in development only, so dev serves `/public` files as they
+  are. Production still optimizes them; check `srcset` and `sizes` on `npm run build && npm start`.
+- `deviceSizes` stops at 1920. No source is wider than 1774px, so the 2048 and 3840 variants were the
+  same pixels encoded twice, and the `<img src>` fallback pointed at `w=3840`. Do not add them back
+  unless a wider source arrives.
+- `public/screens/*.png` were resized in place to 1600px wide (the size `capture-errors.mjs` captures at)
+  and saved as palette PNGs: 11 MB down to 0.95 MB. The aspect ratios are unchanged, and `RealScreen`
+  reads the new size through `pngSize`. Keep any new capture at 1600px or below.
+- The `pngSize` self-test in `scripts/check-content.ts` now expects 1600x898. That is still different
+  from the 1600x1000 fallback, so the test still tells a real file from a bad one.
+
+**Reload while scrolled down.** Every reveal target started at `opacity: 0`, including the ones already
+on screen: cards at the top of a short page, and whatever sat at the scroll position a reload restores.
+Their images had loaded, but each card stayed blank until DOMContentLoaded and the first observer
+callback, then faded in. The inline script in `layout.tsx` now reads each target's first observer report
+(the `fresh` WeakSet). A target that is on screen when first observed is shown at once through a
+zero-length fill, along with any clip heading it owns. A target the reader scrolls to still gets its
+entrance. Measured on dev, /about/ reloaded at scrollY 584: the hub cards appear in the same frame their
+images finish loading, and the cards further down still rise from 0 when scrolled to. The script still
+writes nothing to the DOM, so hydration is untouched.
+
+**Hero animation starts sooner.** The hero art itself paints at once. Its repair animation was the slow
+part: `Playback` waited for an idle slot after hydration, which on every load ran out the full 150ms
+timeout, and then every scene's first cue sat at 160ms or later. Two changes: the start is now one
+`requestAnimationFrame` after the player is visible and its art has loaded, and `animatePart` shifts every
+cue 160ms earlier (`lead`, the earliest cue across all scenes), so each scene's spacing is unchanged and
+no cue is clamped. Measured on /wordpress-fix/, from hydration to the first visible mark: about 400ms down
+to about 150ms on dev, and the first mark at about 420ms after load on a production build (was about
+530ms). The sequence still ends in the same final state. The rest of the wait on dev is dev hydration
+(about 850ms), which a production build does in about 290ms.

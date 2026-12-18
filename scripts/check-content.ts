@@ -84,7 +84,7 @@ for (const r of matchProblem("site hacked malware", matchIndex)) assert.ok(r.ser
 assert.deepEqual(matchProblem("", matchIndex), []);
 
 // RealScreen sizes its box from the PNG header: a real capture must report its own shape, a bad file the fallback.
-assert.deepEqual(pngSize(join("public", "screens", "white-screen-of-death.png")), { width: 2736, height: 1536 });
+assert.deepEqual(pngSize(join("public", "screens", "white-screen-of-death.png")), { width: 1600, height: 898 });
 assert.deepEqual(pngSize("package.json"), { width: 1600, height: 1000 });
 
 console.log(`ok: ${matchIndex.length} match candidates, ${files.length} files scanned, legacy ${brand.legacy.enabled ? "on" : "off"}`);
