@@ -1,14 +1,75 @@
 import { CaretRightIcon } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
 import Link from "next/link";
 import { ChatButton, QuoteLink } from "@/components/Cta";
 import { faqLd, JsonLd, nodeCrumbs, serviceLd } from "@/components/JsonLd";
 import { routes, type FlatNode } from "@/config/routes";
 import { cities, getService } from "@/content";
-import { servicePhotos } from "@/content/photos";
 import { citiesLead } from "@/content/notices";
 import type { City } from "@/content/schema";
 import { cn } from "@/lib/utils";
 import { ClosingBand, Faqs, LinkCards, PageMasthead, RemoteTrack, Section, cardLink, page, pageYMasthead } from "./parts";
+import styles from "./CityHero.module.css";
+import { CityMapEntrance } from "./CityMapEntrance";
+
+// Route and pin coordinates in the 1774 × 887 editorial artwork.
+const journeys: Record<string, { road: string; pin: [number, number] }> = {
+  "eight-cities": {
+    road: "M590 622 C576 544 615 557 734 521 S745 470 718 458 Q690 444 768 436",
+    pin: [768, 436],
+  },
+  ahmedabad: {
+    road: "M617 602 C617 537 605 529 706 511 C797 496 797 468 735 460 S662 436 744 433",
+    pin: [744, 433],
+  },
+  bengaluru: {
+    road: "M633 584 C633 526 625 532 747 517 S864 465 796 456 S686 432 803 432",
+    pin: [803, 432],
+  },
+  chennai: {
+    road: "M596 577 C596 522 594 532 753 508 C827 498 841 464 762 456 S714 433 775 432",
+    pin: [775, 432],
+  },
+  "delhi-ncr": {
+    road: "M578 585 C633 533 577 538 748 511 C821 501 821 478 775 466 S756 439 803 436",
+    pin: [803, 436],
+  },
+  hyderabad: {
+    road: "M578 589 C578 534 555 551 757 513 C841 497 838 470 758 459 S718 438 787 436",
+    pin: [787, 436],
+  },
+  kolkata: {
+    road: "M566 591 C575 509 609 519 711 498 C773 485 762 463 706 453 S675 427 738 423",
+    pin: [738, 423],
+  },
+  mumbai: {
+    road: "M636 601 C692 563 613 548 593 533 C552 497 706 485 746 465 S633 443 760 423",
+    pin: [760, 423],
+  },
+  pune: {
+    road: "M510 600 Q542 557 656 549 C771 540 917 493 837 465 S664 442 800 430",
+    pin: [800, 438],
+  },
+};
+
+// A new city needs a journey here and public/site_images/city-editorial/<slug>.webp.
+for (const c of cities) if (!journeys[c.slug]) throw new Error(`CityTemplates: city "${c.slug}" has no journey`);
+
+function CityBackdrop({ slug = "eight-cities" }: { slug?: string }) {
+  return (
+    <CityMapEntrance key={slug} {...journeys[slug]}>
+      <Image
+        src={`/site_images/city-editorial/${slug}.webp`}
+        alt=""
+        width={1774}
+        height={887}
+        sizes={`(max-width: 767px) ${slug === "eight-cities" ? 100 : 112}vw, (max-width: 1199px) 80vw, 67vw`}
+        loading="eager"
+        fetchPriority="high"
+      />
+    </CityMapEntrance>
+  );
+}
 
 /** /wordpress-development/cities/: every city, in build priority order. */
 export function CityHubTemplate({ node }: { node: FlatNode }) {
@@ -20,12 +81,10 @@ export function CityHubTemplate({ node }: { node: FlatNode }) {
 
   return (
     <div className={cn(page, pageYMasthead)}>
-      {/* A bare h1 with a sentence under it before this, the one inner page with no header box at
-          all. `racks` is a mono frame, which is what a page that names every city and favours none
-          of them can carry: the work is remote, so no city gets a photograph of itself. */}
       <PageMasthead
         crumbs={nodeCrumbs(node.path)}
-        photo="racks"
+        className={cn(styles.hero, styles.directory)}
+        backdrop={<CityBackdrop />}
         title="WordPress development by city"
         lead={citiesLead}
         actions={
@@ -36,9 +95,6 @@ export function CityHubTemplate({ node }: { node: FlatNode }) {
         }
       />
 
-      {/* The header measure /guides/ and /compare/ carry. It cannot go inside the masthead: that
-          band composites type over a photograph under `--photo-scrim`, and a 28px numeral is the
-          last thing that should be measured against a picture when it can sit on the page instead. */}
       <dl className="rise-in mt-10 grid border-t border-line sm:grid-cols-2 sm:divide-x sm:divide-line" style={{ animationDelay: "210ms" }}>
         {measures.map((m) => (
           // No `first:pl-0 last:pr-0`. The pair aligned the outer numerals with the page spine,
@@ -159,13 +215,11 @@ export function CityTemplate({ city: c, node }: { city: City; node: FlatNode }) 
           faqLd(c.faqs),
         ]}
       />
-      {/* The frame comes from the first service this city asks for, which is the nearest honest
-          mapping the catalogue offers: there is no office in the city and no photograph of it, so
-          the band shows the work rather than the place. */}
       <PageMasthead
         crumbs={nodeCrumbs(node.path)}
-        photo={servicePhotos[highlighted[0].id]}
-        title={`WordPress development in ${c.city}`}
+        className={styles.hero}
+        backdrop={<CityBackdrop slug={c.slug} />}
+        title={<>WordPress development <span className="block">in {c.city}</span></>}
         lead={c.seo.description}
         actions={
           <>

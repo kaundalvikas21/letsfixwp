@@ -4,14 +4,15 @@ import Link from "next/link";
 import { BookLink, ChatButton, CheckLink, QuoteLink } from "@/components/Cta";
 import { collectionLd, faqLd, JsonLd, nodeCrumbs } from "@/components/JsonLd";
 import { ClientClips } from "@/components/sections/v4/ClientClips";
-import { Photo } from "@/components/Photo";
+import Image from "next/image";
 import { ClosingBand, Faqs, PageMasthead, Promises, Section, TickList, page, pageYMasthead } from "@/components/templates/parts";
 import { brand } from "@/config/brand";
 import { HUB_LABELS, hubIdOf, hubNodes, routes } from "@/config/routes";
 import { wayOf } from "@/config/ways";
 import { getService, services } from "@/content";
 import { hubIcon } from "@/content/icons";
-import type { PhotoId } from "@/content/photos";
+import styles from "./Pricing.module.css";
+import { PricingArt } from "./PricingArt";
 import { formatPrice, prices, type Price } from "@/content/pricing";
 import { cn } from "@/lib/utils";
 
@@ -81,9 +82,7 @@ const from = (p: Price | null, unit: string) =>
  * replaced the service files' `whoItsFor`, which ran 97, 143 and 152 characters here and made the
  * three read as one block of grey (ledger Task 75).
  *
- * `photo` is not new art direction. `Plans.tsx` has shown exactly these three pictures for exactly
- * these three choices since it was built, so the same option carries the same image on the home
- * page and here, both read from `src/content/photos.ts`.
+ * Plan illustrations are local to pricing.
  *
  * Everything factual is still read off the service file through `getService(w.id)`: the inclusions,
  * and the path behind the name. Nothing in this array states a fact a service page does not.
@@ -106,10 +105,10 @@ const from = (p: Price | null, unit: string) =>
  * pricing claim the owner has not confirmed. The care plan's "monthly" is already in `care-plans.ts`.
  */
 const WAYS = [
-  { ...wayOf("emergency"), photo: "emergency", price: from(prices.fix, "per fix"), unit: null, cta: <BookLink location="pricing:ways" service="emergency" className="btn-primary w-full" /> },
-  { ...wayOf("malware-removal"), photo: "cables", price: from(prices.cleanup, "per site"), unit: null, cta: <BookLink location="pricing:ways" service="malware-removal" className="btn-primary w-full" /> },
-  { ...wayOf("care-plans"), photo: "racks", price: from(prices.planMonthly, "a month"), unit: "monthly", cta: <QuoteLink location="pricing:ways" service="care-plans" className="btn-primary w-full" /> },
-] as const satisfies readonly { photo: PhotoId; [k: string]: unknown }[];
+  { ...wayOf("emergency"), art: "repair", price: from(prices.fix, "per fix"), unit: null, cta: <BookLink location="pricing:ways" service="emergency" className="btn-primary w-full" /> },
+  { ...wayOf("malware-removal"), art: "cleanup", price: from(prices.cleanup, "per site"), unit: null, cta: <BookLink location="pricing:ways" service="malware-removal" className="btn-primary w-full" /> },
+  { ...wayOf("care-plans"), art: "care", price: from(prices.planMonthly, "a month"), unit: "monthly", cta: <QuoteLink location="pricing:ways" service="care-plans" className="btn-primary w-full" /> },
+] as const;
 
 /**
  * The four questions in `src/content/services/` that are actually about what something costs,
@@ -146,7 +145,7 @@ const priceFaqs = PRICE_FAQS.map(([id, q]) => {
  * site is a stronger answer to "what will this cost me" than a list price would be. Nothing on this
  * page invents a price, a range, a turnaround, a discount or a saving.
  *
- * Six sections, six layout families, none repeated (contract rule 3): a masthead over a photographic
+ * Six sections, six layout families, none repeated (contract rule 3): a masthead over an illustrated
  * band, the three columns of ways to work, a two-column tick grid of the promises, the grouped
  * service directory, the FAQ disclosure list, and the closing band. No marquee, no numbered steps,
  * no eyebrow, and the page's whole budget of `ceil(6/3)` = 2 eyebrows is unspent.
@@ -156,10 +155,6 @@ const priceFaqs = PRICE_FAQS.map(([id, q]) => {
  * allows the shape only where every column carries its own image, its own list and its own CTA,
  * which is what a comparable offer needs and what a three-up of a title and a sentence never had.
  *
- * Four images now: the masthead, and one per column. None of them sits beside a block of text as a
- * half-and-half split, so the limit of two consecutive image-plus-text splits is still untouched,
- * and the three in the columns are the same pictures the home page's `Plans` gives the same three
- * choices.
  */
 export default function Pricing() {
   return (
@@ -185,34 +180,24 @@ export default function Pricing() {
           faqLd(priceFaqs),
         ]}
       />
-      {/* The /about/ masthead, which is this site's one measured pattern for type over photography
-          (commit 4557bb4). It is `PageMasthead` now, shared with the five templates, so the box,
-          the flat scrim, the no-aspect-ratio rule and the 70/140ms beat all live in parts.tsx and
-          this page states only what is true of it alone.
-
-          `workspace`: a tidy desk under one warm floor lamp against a dark wall, which is the
-          Imagery section's own art direction. `drafting` was tried first, because a hand drawing a
-          wireframe is the only frame in the catalogue whose *subject* is this page's subject, a
-          scope agreed before work starts. It was rejected on tone: it is a `daylight` frame, and
-          even under the scrim it was the brightest thing on a dark-locked page and read as a stock
-          photograph pasted into the system. The variation's lock is binding spec and subject
-          relevance is a preference.
-
-          Decorative therefore, with an empty alt. The frame is here for register, not for evidence,
-          and nothing on this page is about desks: announcing "a tidy desk with a curved monitor" to
-          a screen reader in the middle of a pricing headline would be noise. That is the opposite
-          call from /about/'s masthead and it is the opposite situation; there, the photograph was
-          the page's only evidence of who does the work.
-
-          `22rem` rather than the shared `24rem`: the lead here is one line shorter, and the band was
-          measured at this height.
-
-          The headline is the pricing model while the claim behind it holds. `brand.claims.fixedPrice`
-          is an **unconfirmed** claim whose approved wording is "fixes are fixed price, agreed before
-          work starts", and `MASTHEAD` above carries both arms and the reason for the gate. */}
       <PageMasthead
         crumbs={nodeCrumbs(routes.pricing)}
-        photo="workspace"
+        className={styles.hero}
+        backdrop={
+          <div className={styles.art} aria-hidden="true">
+            <PricingArt scene="quote">
+              <Image
+                src="/site_images/pricing/estimate-illustration.webp"
+                alt=""
+                width={1774}
+                height={887}
+                sizes="(max-width: 767px) 128vw, 67vw"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </PricingArt>
+          </div>
+        }
         title={MASTHEAD.h1}
         lead={MASTHEAD.lead}
         minH="md:min-h-[22rem]"
@@ -236,7 +221,7 @@ export default function Pricing() {
           This ships with no JS.
 
           Column order is the order a reader needs it: what it is, what you end up with, what it
-          looks like, what is included, what to do. The photograph sits between the promise and the
+          looks like, what is included, what to do. The illustration sits between the promise and the
           proof rather than on top, so the column leads with words and not with mood.
 
           The price sits under the name. While it is null the care plan shows "monthly" there
@@ -244,10 +229,10 @@ export default function Pricing() {
           steps aside, so the two never both appear. */}
       <Section id="ways" title="Three ways to work with us">
         {/* Four shared rows and `grid-rows-subgrid` on each card, so the heading block, the
-            photograph, the inclusions and the button each sit on one line across all three columns.
+            illustration, the inclusions and the button each sit on one line across all three columns.
             Without it every band starts wherever the text above it happened to stop: the three
             descriptions wrap to one or two lines depending on the width, which put the three
-            photographs about 60px apart and read as untidy in a grid whose whole job is comparison.
+            illustrations about 60px apart and read as untidy in a grid whose whole job is comparison.
             `1fr` on the inclusions row is what absorbs the slack, so a short column pads in the
             middle and the buttons still share a line. */}
         <ul className="reveal grid gap-5 md:grid-cols-3 md:grid-rows-[auto_auto_1fr_auto]">
@@ -284,13 +269,15 @@ export default function Pricing() {
                   <p className="mt-1 text-[17px]">{w.who}</p>
                 </div>
 
-                {/* `decorative`, so the empty alt keeps it out of the accessible name: the column
-                    already says what it is in words, and the photograph sets the mood beside them.
-                    One third of the spine at md and up, full width stacked, which is what `sizes`
-                    has to say or Next fetches a 1200px file for a 360px box. */}
-                <div className="aspect-[16/10] overflow-hidden rounded-[14px]">
-                  <Photo id={w.photo} decorative sizes="(min-width: 768px) 31vw, 92vw" />
-                </div>
+                <PricingArt scene={w.art}>
+                  <Image
+                    src={`/site_images/pricing/${w.art}.webp`}
+                    alt=""
+                    width={960}
+                    height={540}
+                    sizes="(max-width: 767px) 92vw, (max-width: 1200px) 31vw, 320px"
+                  />
+                </PricingArt>
 
                 {/* `animate={false}`: this list carries its own `reveal`, and the grid above already
                     has one. Two levels is a `reveal` inside a `reveal`, and the rule is one per

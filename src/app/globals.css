@@ -24,12 +24,6 @@
   --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.7);
   --scrim: rgb(12 12 14 / 0.72);
   --photo-scrim: rgb(12 12 14 / 0.66); /* flat, never a gradient */
-  /* Heavier than --photo-scrim because a hub card puts four kinds of type on the picture, and the
-     binding one is the title's ember hover, which needs 3:1 as large text. Measured over the crop
-     a 540x416 card shows, worst case across the four renders: at 0.66 the ember is 2.25:1 and
-     fails; at 0.78 it is 3.45:1, --on-photo is 9.4:1 and the muted caret is 4.28:1. The summary
-     moves to --on-photo at the same time, because --muted is 4.28:1 here and body copy needs 4.5. */
-  --card-scrim: rgb(12 12 14 / 0.78);
   --on-photo: #f1f0ee;
   --accent-tint: color-mix(in srgb, var(--accent) 10%, var(--surface));
   /* Transitional: the v3 sections still on the pages until the v4 rebuild. v4 itself ships no gradient. */
@@ -64,7 +58,6 @@
   --color-accent-text: var(--accent-text);
   --color-scrim: var(--scrim);
   --color-photo-scrim: var(--photo-scrim);
-  --color-card-scrim: var(--card-scrim);
   --color-on-photo: var(--on-photo);
   --color-accent-tint: var(--accent-tint);
   --color-on-cta: var(--on-cta);
@@ -790,15 +783,6 @@
   flex: none;
   width: var(--tick);
   height: var(--tick);
-  perspective: 12rem;
-
-  & > span {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    transform: translateZ(calc(var(--tick) / -2));
-    transition: transform var(--motion-duration-small) var(--motion-ease);
-  }
 
   & [data-face] {
     position: absolute;
@@ -806,34 +790,39 @@
     display: grid;
     place-items: center;
     border-radius: 14px;
-    backface-visibility: hidden;
   }
 
   & [data-face="off"] {
-    transform: translateZ(calc(var(--tick) / 2));
     background: var(--surface-2);
     /* A control boundary, so the strong line (3:1), not the decorative one. */
     border: 1px solid var(--line-strong);
   }
 
   & [data-face="on"] {
-    transform: rotateX(90deg) translateZ(calc(var(--tick) / 2));
     background: var(--accent);
     color: var(--on-accent);
   }
 
-  :where([aria-pressed="true"]) & > span {
-    transform: translateZ(calc(var(--tick) / -2)) rotateX(-90deg);
+  /* Pivot both faces about the cube's centre. Only the visible face needs
+     paint at rest, so scrolling into the list needn't build a 3D layer per tick. */
+  @media (prefers-reduced-motion: no-preference) {
+    perspective: 12rem;
+    & [data-face] {
+      transform-origin: center center calc(var(--tick) / -2);
+      transition: transform var(--motion-duration-small) var(--motion-ease), visibility var(--motion-duration-small);
+    }
+    :where([aria-pressed="false"]) & [data-face="on"] {
+      transform: rotateX(90deg);
+      visibility: hidden;
+    }
+    :where([aria-pressed="true"]) & [data-face="off"] {
+      transform: rotateX(-90deg);
+      visibility: hidden;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    & > span,
-    :where([aria-pressed="true"]) & > span {
-      transform: none;
-      transition: none;
-    }
     & [data-face] {
-      transform: none;
       transition: opacity var(--motion-duration-small) var(--motion-ease);
     }
     & [data-face="on"] {

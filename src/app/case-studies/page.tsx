@@ -1,3 +1,5 @@
+import { CompanyBackdrop } from "@/components/templates/CompanyBackdrop";
+import styles from "@/components/templates/CompanyBackdrop.module.css";
 import { BugIcon, ClockIcon, FileTextIcon, MagnifyingGlassIcon, NotePencilIcon, SealCheckIcon, UsersThreeIcon, WrenchIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { BookLink, ChatButton } from "@/components/Cta";
@@ -43,13 +45,6 @@ const ANATOMY = [
  * material that does exist. When the first write-up lands, it goes in above the empty state and
  * nothing else has to move.
  *
- * It was the only inner page with no masthead and no closing band, which is most of why it read as
- * unfinished rather than as empty. Both are the shared components every other inner page runs, so
- * the page now opens and closes the way the rest of the site does. The `emergency` frame is the one
- * night photograph with a real light source in it that no other masthead had taken, and it is the
- * brightest real scene in the library, which is what the 0.66 scrim needs (docs/image-todo.md has
- * the measured luminance table).
- *
  * Counts on screen are `guides.length` and `services.length`, counted from src/content at build
  * time. Rule 8 allows no other kind of number here.
  */
@@ -58,7 +53,8 @@ export default function CaseStudies() {
     <div className={cn(page, pageYMasthead)}>
       <PageMasthead
         crumbs={nodeCrumbs(routes.reviews)}
-        photo="emergency"
+        className={styles.hero}
+        backdrop={<CompanyBackdrop />}
         title="Case studies"
         lead="Write-ups of real rescues: what the site was doing, what we found, what we changed, and what it took."
         actions={

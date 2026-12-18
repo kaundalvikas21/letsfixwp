@@ -10,11 +10,7 @@ export type Tile = { key: string; category: string; critical: boolean; node: Rea
 
 const ALL = "Everything";
 
-// The unfiltered grid is 52 tiles: 4.2 viewports on a desktop and about 14 on a phone, which buries
-// the rest of the page behind a wall of scrolling. The first nine are the critical ones (the sort in
-// ProblemTiles puts emergencies first), which fills roughly one desktop viewport and is the set a
-// visitor whose site is down actually needs. The rest are one button away. Only the default view is
-// capped: picking a category or typing has already narrowed the grid, so those show everything.
+// Start with three desktop rows of urgent problems. Search and filters show all matches.
 const CAP = 9;
 
 /** Replace filtered results in place so pointer and keyboard targets immediately match the query. */
@@ -132,9 +128,9 @@ export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: str
           <ChatButton location="home:problem-tiles" className="btn-secondary mt-6" />
         </div>
       ) : (
-        <ul id="problem-grid" className="tile-focus mt-10 grid auto-rows-[9rem] grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul id="problem-grid" className="tile-focus mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {visible.map((t) => (
-            <li key={t.key} className={cn("row-span-1", t.critical && "row-span-2")}>
+            <li key={t.key} className="min-w-0">
               {t.node}
             </li>
           ))}

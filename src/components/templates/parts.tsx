@@ -15,11 +15,13 @@ import { sharedOpenGraph } from "@/config/brand";
 import { nodeByPath, routes, serviceIdOf, type FlatNode } from "@/config/routes";
 import { getCompare, getGuide, getService } from "@/content";
 import type { Guide, Service } from "@/content/schema";
-import { deliveryIcon, promiseIcon, verbIcon } from "@/content/icons";
+import { promiseIcon, verbIcon } from "@/content/icons";
 import { promises, remoteDelivery } from "@/content/notices";
-import { deliveryPhoto, type PhotoId } from "@/content/photos";
+import type { PhotoId } from "@/content/photos";
 import { pngSize } from "@/lib/png-size";
 import { ClosingBeams } from "./ClosingBeams";
+import { HeroIllustration } from "@/components/motion/hero/HeroIllustration";
+import type { HeroScene } from "@/content/hero-art";
 import { cn } from "@/lib/utils";
 
 // Template primitives for the active variation. Visual language from design-system/letsfixwp-v4/MASTER.md:
@@ -119,146 +121,86 @@ export function Section({ id, title, children, className }: { id: string; title:
 }
 
 
-/**
- * Every inner page's header: the type sits on the photograph, which is what a masthead is, rather
- * than in a block with a picture parked beside it.
- *
- * This is the shape /about/ and /pricing/ already proved and the shape `FinalCta` uses, so nothing
- * about it is new. It is the page's one `relative isolate` box, with the photograph and the scrim
- * both at `-z-10` and the type in normal flow above them.
- *
- * Three rules it exists to hold in one place rather than on five templates:
- *
- * - **Height comes from the content plus its padding, never an aspect ratio.** At 375 a 16/9 band
- *   is 211px and an h1, a sentence and two buttons need more than 300px, so an aspect-driven box
- *   would have type overflowing the frame it is supposed to sit inside. `minH` is the opposite
- *   guard, holding enough frame open at desktop that the photograph still reads as a photograph.
- * - **The scrim is the flat token, never a gradient.** `bg-photo-scrim` is `rgb(12 12 14 / 0.66)`,
- *   measured at 6.58:1 for `--on-photo` against the brightest pixel a photograph here can hold.
- *   Which is why `lead` is `text-on-photo` and never `text-muted`: muted over this same scrim is
- *   2.55:1 and fails the moment the type moves onto the picture.
- * - **The h1 never animates.** It is the LCP element on every one of these routes. The lead arrives
- *   70ms behind it and the actions 140ms, which is the beat every header on the site already runs,
- *   and `rise-in` collapses to the final state under reduced motion.
- */
-export function PageMasthead({
-  title,
-  lead,
-  photo,
-  crumbs,
-  decorative = true,
-  plate,
-  actions,
-  screen,
-  minH = "md:min-h-[24rem]",
-  className,
-}: {
+type MastheadProps = {
   title: React.ReactNode;
   lead?: React.ReactNode;
-  photo: PhotoId;
-  /** Rendered on the photograph at the band's top edge. Omit on a page that has no breadcrumbs. */
   crumbs?: Crumb[];
-  /**
-   * Decorative by default: on these pages the h1 and the lead already say what the page is, so the
-   * frame beside them only sets mood. Pass `false` where the picture is content in its own right
-   * and no sentence near it describes it, which is the case /about/ makes for itself.
-   */
-  decorative?: boolean;
-  /** The literal string the owner is staring at, in the one typeface allowed to carry it. */
   plate?: string;
   actions?: React.ReactNode;
-  /**
-   * A real capture under `public/screens/`, which takes the place of `photo` as the band's own
-   * background. The guides pass theirs: the picture of the error is the error, so it belongs behind
-   * the error string rather than in a panel over the band or two sections down the page. It is the
-   * same image, used the same way, as a critical tile on the home page's problem grid.
-   *
-   * It composites under the same flat `--photo-scrim`, which is what keeps the type legal over it:
-   * at 0.66 over a pure white capture (the worst case this site has) `--on-photo` measures 5.7:1.
-   */
-  screen?: string;
   minH?: string;
   className?: string;
-}) {
-  // 70ms per element that actually renders, not per slot: the service and city bands carry a
-  // headline and buttons and no lead, and a fixed "buttons at 140ms" left them waiting out a beat
-  // nothing filled. Counted here in plain statements rather than by a closure called from the JSX,
-  // which is a reassignment after render and which the compiler lint rejects outright.
+} & (
+  | { illustration: HeroScene; photo?: never; decorative?: never; backdrop?: never }
+  | { photo: PhotoId; decorative?: boolean; illustration?: never; backdrop?: never }
+  | { backdrop?: React.ReactElement; photo?: never; decorative?: never; illustration?: never }
+);
+
+export function PageMasthead({
+  title, lead, crumbs, plate, actions, illustration, photo, decorative = true, backdrop,
+  minH = "md:min-h-[24rem]", className,
+}: MastheadProps) {
   let beats = 0;
   const plateDelay = plate ? ++beats * 70 : 0;
   const leadDelay = lead ? ++beats * 70 : 0;
   const actionsDelay = actions ? ++beats * 70 : 0;
 
-  return (
-    <header
-      className={cn(
-        // Full bleed: the photograph and its scrim run to both window edges while the words stay on
-        // the spine, in the inner `page` wrapper below. The radius and `shadow-card` went with the
-        // card shape, because a band that meets the window has no corners to round and no edge for
-        // a card shadow to sit on; the home hero has been unrounded for the same reason since
-        // Task 25. Vertical padding stays on this element and the horizontal padding is the spine's.
-        "full-bleed relative isolate flex flex-col overflow-hidden py-6 sm:py-10 md:py-14 lg:py-16",
-        minH,
-        className,
+  const copy = (
+    <>
+      <PageHeading className={cn(h1, illustration && "[overflow-wrap:anywhere]")}>{title}</PageHeading>
+      {plate && (
+        <p
+          className="rise-in mt-6 w-fit max-w-full rounded-[14px] border border-line-strong bg-surface-2 px-5 py-4 font-mono text-[15px] leading-relaxed [overflow-wrap:anywhere] md:text-base"
+          style={{ animationDelay: `${plateDelay}ms` }}
+        >
+          <code>{plate}</code>
+        </p>
       )}
-    >
-      {/* `100vw` now that the band is the window's width, not the spine's. `hero-settle` eases it
-          from 1.06 to its own box over 1.2s on load: scale only, cropped by this header's
-          overflow, and gone entirely under reduced motion. */}
-      {screen ? (
-        // Decorative, with no alt: the h1 and the error plate under it already say what this is a
-        // picture of, and `g.image.alt` describes it as an inline figure rather than as a backdrop.
-        <Image src={screen} alt="" fill preload sizes="100vw" className="hero-settle -z-10 object-cover" />
-      ) : (
-        <Photo id={photo} decorative={decorative} preload sizes="100vw" className="hero-settle absolute inset-0 -z-10" />
+      {lead && (
+        <p className={cn("rise-in mt-5 max-w-[60ch] text-lg", illustration ? "text-muted" : "text-on-photo")} style={{ animationDelay: `${leadDelay}ms` }}>
+          {lead}
+        </p>
       )}
-      <span aria-hidden className="absolute inset-0 -z-10 bg-photo-scrim" />
+      {actions && (
+        <div className="rise-in mt-7 flex flex-wrap gap-3" style={{ animationDelay: `${actionsDelay}ms` }}>
+          {actions}
+        </div>
+      )}
+    </>
+  );
 
-      {/* The breadcrumbs sit on the photograph, at the band's top edge, and the headline block is
-          pushed to the foot by `mt-auto`. They used to sit above the band on the page background,
-          which left a strip of empty page between the header bar and the hero and gave the band no
-          top edge of its own to hold. On the image they need the photo tone: see `Breadcrumbs`. */}
+  if (illustration) {
+    return (
+      <header className="pt-6 pb-8 md:pt-11 md:pb-14">
+        {crumbs && <Breadcrumbs items={crumbs} />}
+        <IllustratedHero scene={illustration}>{copy}</IllustratedHero>
+      </header>
+    );
+  }
+
+  return (
+    <header className={cn("full-bleed relative isolate flex flex-col overflow-hidden py-6 sm:py-10 md:py-14 lg:py-16", minH, className)}>
+      {backdrop ?? (photo && (
+        <>
+          <Photo id={photo} decorative={decorative} preload sizes="100vw" className="hero-settle absolute inset-0 -z-10" />
+          <span aria-hidden className="absolute inset-0 -z-10 bg-photo-scrim" />
+        </>
+      ))}
       {crumbs && (
         <div className={page}>
           <Breadcrumbs items={crumbs} tone="photo" />
         </div>
       )}
-
-      {/* `my-auto`, not `mt-auto`. The band has a min-height and most pages do not fill it, and with
-          the slack all on one side it landed in a single place: between the breadcrumbs and the h1,
-          where it read as a hole rather than as spacing, and it measured differently on every page
-          because it is whatever that page's content does not use. Split in two it is top and bottom
-          padding around the words, which is what it looks like, and the crumb-to-headline gap is the
-          40px below within about 8px on every route. */}
-      <div className={cn(page, "my-auto", crumbs && "pt-10")}>
-        <PageHeading className={h1}>{title}</PageHeading>
-      {/* The machine's own words, and the anchor of the page: this string is what the visitor pasted
-          into a search box. Mono on the inset surface, which is opaque, so its contrast is the
-          token table's `--text` on `--surface-2` and not the scrim's. It wraps rather than scrolls,
-          so there is no scrollable region to strand a keyboard visitor in at 375, and `anywhere` is
-          the only break rule that holds a 90-character file path inside the band. Sized to the
-          string, because "502 Bad Gateway" in a 1152px box read as an empty panel with a few
-          characters in the corner. */}
-        {plate && (
-          <p
-            className="rise-in mt-6 w-fit max-w-full rounded-[14px] border border-line-strong bg-surface-2 px-5 py-4 font-mono text-[15px] leading-relaxed [overflow-wrap:anywhere] md:text-base"
-            style={{ animationDelay: `${plateDelay}ms` }}
-          >
-            <code>{plate}</code>
-          </p>
-        )}
-        {lead && (
-          <p className="rise-in mt-5 max-w-[60ch] text-lg text-on-photo" style={{ animationDelay: `${leadDelay}ms` }}>
-            {lead}
-          </p>
-        )}
-        {actions && (
-          <div className="rise-in mt-7 flex flex-wrap gap-3" style={{ animationDelay: `${actionsDelay}ms` }}>
-            {actions}
-          </div>
-        )}
-      </div>
+      <div className={cn(page, "my-auto", crumbs && "pt-10")}>{copy}</div>
     </header>
+  );
+}
+
+export function IllustratedHero({ scene, children }: { scene: HeroScene; children: React.ReactNode }) {
+  return (
+    <div className="mt-8 grid items-center gap-8 md:grid-cols-[1.04fr_1fr] lg:gap-11">
+      <div className="min-w-0">{children}</div>
+      <HeroIllustration scene={scene} />
+    </div>
   );
 }
 
@@ -596,7 +538,7 @@ function FlowList({ rows, compact = false }: { rows: { key: string; mark: Icon; 
  * semantic mark, so it is keyed to something real about the destination (a guide's `urgency`) and
  * never picked for decoration.
  */
-export type LinkCardItem = { href: string; title: string; summary?: string; code?: string; icon?: Icon; banner?: PhotoId };
+export type LinkCardItem = { href: string; title: string; summary?: string; code?: string; icon?: Icon; illustration?: string };
 
 /**
  * A guide's mark, keyed to the one field that already ranks it.
@@ -730,35 +672,16 @@ export function LinkCards({ items, cols = 2 }: { items: LinkCardItem[]; cols?: 2
           // rather than as an element in the card. See globals.css for why it cannot live on the
           // anchor, and Task 62 for why it is a utility rather than markup.
           <li key={i.href} className={cn("card-plate", index === n - 1 && wide)}>
-            <Link href={i.href} className={cn(cardLink, "flex h-full flex-col", i.banner && "isolate overflow-hidden")}>
-              {/* The render is the card's background, not a strip across its top.
-
-                  `-z-20` for the picture and `-z-10` for the scrim, both inside the card's own
-                  `isolate`, so they paint above the card's `bg-surface` and below every child in
-                  flow. `overflow-hidden` is what makes the 14px radius clip the picture.
-
-                  Two costs, both real and both measured. A 2.41:1 render in a 540x416 card is
-                  cropped to the middle 54% and upscaled about 2.8x, against 1.5x when it was a
-                  banner at the card's own ratio, so it is softer and shows less of itself. And it
-                  now has type on it: `--card-scrim` is 0.78 rather than the shared 0.66 because the
-                  title's ember hover needs 3:1 as large text and measures 2.25:1 at 0.66. At 0.78
-                  the picture is about a fifth of its own brightness, so it reads as a lit texture
-                  behind the words rather than as a photograph. That is the trade this layout makes.
-
-                  A card with no render keeps the plain surface and its icon; there is no empty box
-                  to fill, so `anyBanner` is not needed here the way it was for the banner. */}
-              {i.banner && (
-                <>
-                  <Photo
-                    id={i.banner}
-                    decorative
-                    sizes="(min-width: 1280px) 276px, (min-width: 640px) 50vw, calc(100vw - 32px)"
-                    className="absolute inset-0 -z-20 transition-[scale] duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-105 motion-reduce:scale-100!"
-                  />
-                  <span aria-hidden className="absolute inset-0 -z-10 bg-card-scrim" />
-                </>
+            <Link href={i.href} className={cn(
+              cardLink, "flex h-full flex-col",
+              i.illustration && "isolate overflow-hidden pt-[185px] lg:min-h-[222px] lg:justify-center lg:pt-5",
+            )}>
+              {i.illustration && (
+                <span className="absolute inset-x-8 top-0 -z-10 h-[185px] lg:inset-y-0 lg:right-2 lg:left-auto lg:h-auto lg:w-[43%] lg:[mask-image:linear-gradient(to_right,transparent,black_16%)]">
+                  <Image src={i.illustration} alt="" fill sizes="(min-width: 1024px) 245px, 278px" className="object-contain" />
+                </span>
               )}
-              <span className="flex h-full flex-col">
+              <span className={cn("flex flex-col", i.illustration ? "lg:w-[55%]" : "h-full")}>
               {/* The caret is absolutely placed at the card's top right and costs no layout at all.
                   It was a flex row of its own, which worked on a card with an icon, because the icon
                   was already that row, and left 36px of dead space above the title on a card without
@@ -784,7 +707,6 @@ export function LinkCards({ items, cols = 2 }: { items: LinkCardItem[]; cols?: 2
                 className={cn(
                   "block max-w-[40ch] pr-7 font-display text-lg leading-snug font-bold transition-colors duration-200 [font-variation-settings:'opsz'_18] group-hover:text-accent-text motion-reduce:transition-none",
                   Icon && "mt-4",
-                  i.banner && "text-on-photo",
                 )}
               >
                 {i.title}
@@ -797,9 +719,7 @@ export function LinkCards({ items, cols = 2 }: { items: LinkCardItem[]; cols?: 2
                   `line-clamp-3 block` the plain utility won and the clamp did nothing, which is how
                   the hub's eleven cards shipped with seven-line summaries. The full sentence is on
                   the page this card opens; what the card owes the reader is enough to choose. */}
-              {/* --on-photo on a card with a picture behind it: --muted measures 4.28:1 over this
-                  scrim and body copy needs 4.5. Same swap the hero lead makes for the same reason. */}
-              {i.summary && <span className={cn("mt-2 line-clamp-3 text-sm", i.banner ? "text-on-photo" : "text-muted")}>{i.summary}</span>}
+              {i.summary && <span className={cn("mt-2 text-sm text-muted", i.illustration ? "line-clamp-4" : "line-clamp-3")}>{i.summary}</span>}
               </span>
             </Link>
           </li>
@@ -917,13 +837,6 @@ export function LegalPending({ title }: { title: string }) {
  * constant (1152 - 48) / 3 = 368px from `lg` up and the prop had nothing left to vary. One hint,
  * written once, measured at 368 on both pages.
  *
- * Every number on it was measured against the real crops, not assumed. `--card-scrim` at 0.78
- * (the token the hub cards use) over the worst case of the three (Meetings, whose ember arc is the
- * brightest pixel in the set) puts `--on-photo` at 9.9:1 and `--muted` at 4.50:1. 4.50 is the body
- * floor exactly, with nothing in hand, so every string on these cards is `--on-photo` and none is
- * `--muted`. The first station's numeral drops its ember for the same reason: ember measures 3.63:1
- * here, under the 4.5 a 14px bold word needs, so an ember border marks the first station instead.
- *
  * `ol`, not `dl`. The numerals are the design, and an ordered list says "1 of 3" to a screen reader
  * on its own, so every numeral on screen is `aria-hidden` decoration over real semantics rather
  * than a label typed into the page. Rule 6's other two bans were not spent: no ember bloom behind
@@ -935,7 +848,6 @@ export function RemoteTrack() {
   return (
     <ol className="reveal relative grid gap-5 lg:grid-cols-3 lg:gap-6">
       {remoteDelivery.map((r, i) => {
-        const Mark = deliveryIcon[r.label as keyof typeof deliveryIcon];
         const first = i === 0;
         const n = String(i + 1).padStart(2, "0");
         return (
@@ -955,35 +867,18 @@ export function RemoteTrack() {
               {n}
             </span>
 
-            {/* `-z-20` for the picture and `-z-10` for the scrim, inside the card's own `isolate`,
-                so both sit above `bg-surface` and below every child in flow, and `overflow-hidden`
-                is what makes the 14px radius clip the picture. */}
-            <div className={cn(card, "relative isolate h-full overflow-hidden", first && "border-accent")}>
-              <Photo
-                id={deliveryPhoto[r.label]}
-                decorative
-                sizes="(min-width: 1024px) 368px, (min-width: 640px) 50vw, calc(100vw - 32px)"
-                className="absolute inset-0 -z-20"
+            <div className={cn(card, "relative h-full", first && "border-accent")}>
+              <Image
+                src={`/site_images/company/${r.illustration}.webp`}
+                alt=""
+                width={1080}
+                height={608}
+                sizes="(min-width: 1024px) 320px, 90vw"
+                className="w-full rounded-[10px]"
               />
-              <span aria-hidden className="absolute inset-0 -z-10 bg-card-scrim" />
-              <div className="flex items-start justify-between gap-4">
-                {/* The first card carries an ember edge over the page background rather than the
-                    shared plate: on a card already bordered in ember, a tile in `--accent-tint`
-                    is invisible, so the icon floated with no plate while the other two had one. */}
-                <span
-                  className={cn(
-                    "grid size-14 shrink-0 place-items-center rounded-[14px] border bg-bg text-accent-text",
-                    first ? "border-accent" : "border-line-strong",
-                  )}
-                >
-                  <Mark weight="duotone" aria-hidden className="size-6" />
-                </span>
-                {/* The station number for the stacked layout, where there is no track to hang it
-                    on. Same numeral, same `aria-hidden`, different place. */}
-                <span aria-hidden className="font-display text-sm font-bold tabular-nums text-on-photo lg:hidden">
-                  {n}
-                </span>
-              </div>
+              <span aria-hidden className="absolute top-3 left-3 rounded-full bg-bg px-2 py-1 font-display text-sm font-bold tabular-nums text-on-photo lg:hidden">
+                {n}
+              </span>
               <h3 className="mt-5 font-display text-lg font-bold [font-variation-settings:'opsz'_18]">{r.label}</h3>
               <p className="mt-2 max-w-[42ch] text-on-photo">{r.text}</p>
             </div>

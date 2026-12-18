@@ -1,0 +1,215 @@
+.hero {
+  background: var(--bg);
+}
+
+.art {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: auto 0 0;
+  height: calc(100vw / 3);
+  overflow: hidden;
+}
+
+.quote {
+  position: relative;
+  width: calc(200% / 3);
+  height: 100%;
+  margin-left: auto;
+}
+
+.quote img {
+  width: 100%;
+  height: 100%;
+  transform-origin: 65% 50%;
+}
+
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--bg) 34%, rgb(12 12 14 / 83%) 45%,
+    rgb(12 12 14 / 64%) 51%, rgb(12 12 14 / 8%) 63%, transparent 72%);
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    min-height: calc(100vw / 3);
+    padding-block: clamp(2rem, 3.75vw, 3.375rem);
+  }
+}
+
+.hero h1 {
+  max-width: min(48vw, 36rem);
+  font-size: clamp(2.125rem, 4.25vw, 3.5rem);
+}
+
+.hero p {
+  max-width: min(40vw, 43ch);
+}
+
+@media (48rem <= width < 80rem) {
+  .art {
+    mask-image: linear-gradient(transparent, black 14%);
+  }
+}
+
+@media (width < 48rem) {
+  .hero {
+    padding-bottom: 67vw;
+  }
+
+  .art {
+    height: 64vw;
+  }
+
+  .quote {
+    width: 128%;
+    left: -28%;
+  }
+
+  .art::after {
+    background: linear-gradient(var(--bg), transparent 15%);
+  }
+
+  .hero h1,
+  .hero p {
+    max-width: none;
+  }
+}
+
+.repair, .cleanup, .care {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.effect,
+.effect::before,
+.effect::after {
+  position: absolute;
+  pointer-events: none;
+}
+
+.effect {
+  inset: 0;
+}
+
+.effect::before,
+.effect::after {
+  content: "";
+  opacity: 0;
+}
+
+/* The masks follow the artwork in its native proportions. Only the
+   small highlights inside the masks move. */
+.quote .effect {
+  inset: 78.5% 24.9% 1.5% 68%;
+  clip-path: polygon(0 28%, 36% 0, 64% 0, 100% 25%, 100% 97%, 4% 100%);
+}
+
+.repair .effect {
+  clip-path: polygon(47% 84%, 63% 46%, 63% 32%, 68% 20%, 75% 19%, 71% 31%,
+    74% 37%, 79% 27%, 81% 39%, 78% 48%, 68% 55%, 55% 92%, 49% 91%);
+}
+
+.quote .effect::before, .repair .effect::before {
+  inset: 0;
+  background: linear-gradient(110deg, transparent 36%, #fff6cfbb 50%, transparent 64%);
+}
+
+.repair .effect::before {
+  inset: 15% 14% 5% 42%;
+}
+
+.cleanup .effect {
+  inset: 37% 35.3% 25% 44%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.cleanup .effect::before {
+  inset: 0;
+  background: linear-gradient(transparent, #ff732244 72%, #ffae56 92%, white 100%);
+  height: 38%;
+}
+
+.care .effect {
+  inset: 48% 22.4% 13% 58%;
+}
+
+.care .effect::before {
+  inset: 0;
+  background: radial-gradient(ellipse 17% 16% at 50% 8%, white, #ffcf67cc 40%, transparent);
+}
+
+.care .effect::after {
+  width: 67%;
+  aspect-ratio: 1;
+  left: -107%;
+  top: -13%;
+  background: radial-gradient(circle, #fff2a8ee, #ff8728aa 35%, transparent 70%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.reveal-js) .quote:not([data-play]) img {
+    transform: scale(1.06);
+  }
+
+  .quote[data-play="true"] img {
+    animation: settle 1200ms var(--motion-ease);
+  }
+
+  .quote[data-play="true"] .effect::before {
+    animation: shine 580ms 900ms ease-in-out;
+  }
+
+  .repair[data-play="true"] .effect::before {
+    animation: shine 820ms 220ms ease-in-out;
+  }
+
+  .cleanup[data-play="true"] .effect::before {
+    animation: scan 800ms 300ms linear;
+  }
+
+  .care[data-play="true"] .effect::before {
+    animation: backup 860ms 380ms linear;
+  }
+
+  .care[data-play="true"] .effect::after {
+    animation: confirm 460ms 1170ms ease-out;
+  }
+}
+
+@keyframes settle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+@keyframes shine {
+  from { transform: translateX(-75%); }
+  25%, 75% { opacity: 1; }
+  to { transform: translateX(75%); }
+}
+
+@keyframes scan {
+  from { transform: translateY(-100%); }
+  16%, 82% { opacity: 1; }
+  to { transform: translateY(265%); }
+}
+
+@keyframes backup {
+  from { transform: rotate(-90deg); }
+  10%, 90% { opacity: 1; }
+  to { transform: rotate(270deg); }
+}
+
+@keyframes confirm {
+  from { transform: scale(.65); }
+  30% { opacity: 1; }
+  to { transform: scale(1.12); }
+}

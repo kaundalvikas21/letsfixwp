@@ -3,7 +3,6 @@ import { BookLink, ChatButton, CheckLink } from "@/components/Cta";
 import { faqLd, guideLd, JsonLd } from "@/components/JsonLd";
 import { Reveal } from "@/components/motion";
 import { TiltSlab } from "@/components/motion/interactions/TiltSlab";
-import { hasScreen } from "@/components/Photo";
 import { CauseTable } from "@/components/sections/v4/guide/CauseTable";
 import { SafeStairs } from "@/components/sections/v4/guide/SafeStairs";
 import { SymptomCheck } from "@/components/sections/v4/guide/SymptomCheck";
@@ -12,10 +11,10 @@ import { routes } from "@/config/routes";
 import { getService, guidesFor } from "@/content";
 import { hubIcon } from "@/content/icons";
 import { coreFileWarning } from "@/content/notices";
-import { servicePhotos } from "@/content/photos";
+import { guideArt } from "@/content/hero-art";
 import type { Guide } from "@/content/schema";
 import { cn, leadSentence } from "@/lib/utils";
-import { card, ClosingBand, ErrorCards, Faqs, PageMasthead, Section, page, pageYMasthead } from "./parts";
+import { card, ClosingBand, ErrorCards, Faqs, PageMasthead, RealScreen, Section, page, pageYMasthead } from "./parts";
 import { ReadingRail } from "./ReadingRail";
 
 /**
@@ -46,7 +45,6 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
   const parent = getService(g.parentService)!;
   const loc = `guide:${g.slug}`;
   const siblings = guidesFor(g.parentService).filter((x) => x.slug !== g.slug);
-  const captured = hasScreen(`/screens/${g.image.slot}.png`);
   const [stopIf, why] = leadSentence(g.whenToCallUs);
   const Mark = hubIcon[parent.hub as keyof typeof hubIcon];
 
@@ -54,16 +52,6 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
     <article id="guide-article" data-urgency={g.urgency} className={cn(page, pageYMasthead)}>
       <JsonLd data={[guideLd(g), faqLd(g.faqs)]} />
 
-      {/* The 8/4 split is gone. The parent service's night frame was a 336px panel in the right-hand
-          four columns and is the band itself now, which is the shape every inner page here runs. The
-          error string moves onto it: the h1 says which error this is and the plate under it is the
-          error, so the two belong in one box.
-
-          The band's own background is the real capture on the four guides that have one, and the
-          parent service's night frame on the other 33. The capture is the picture of the error, so
-          it belongs behind the error string: the same image the home page's critical tiles already
-          run as a tile background, under the same flat scrim. Both arms are decorative and carry no
-          alt, because the h1 and the plate under it say what the reader is looking at. */}
       {/* Two CTAs, and the same two the rail carries further down. The page is informational and
           the reader arrived from a search for this exact string, so the band answers "is this my
           error" first and offers the two ways out second: the high-commitment one that starts the
@@ -75,7 +63,7 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
           { name: "Knowledge Base", path: routes.guides },
           { name: g.title, path: routes.guide(g.slug) },
         ]}
-        photo={servicePhotos[g.parentService]}
+        illustration={guideArt(g)}
         title={g.h1}
         plate={g.errorText}
         lead={g.seo.description}
@@ -85,7 +73,6 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
             <ChatButton location={`${loc}:hero`} service={parent.id} className="btn-secondary" />
           </>
         }
-        screen={captured ? `/screens/${g.image.slot}.png` : undefined}
       />
 
       {/* No top margin: the first Section's own 64/96 carries the gap, and the rail starts level with
@@ -97,9 +84,7 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
               safe things in order, know where to stop. Reveals sit on wrappers throughout, because
               the reveal pins `transform` and every 3D motif here is made of it. */}
           <Section id="symptoms" title="What you are seeing">
-            {/* A check the reader runs, at the full measure. The real capture used to sit beside it
-                on the four guides that have one; it is on the masthead now, next to the error string
-                it is a picture of. */}
+            <RealScreen slot={g.image.slot} alt={g.image.alt} sizes="(min-width: 1024px) 46rem, 100vw" className="mb-6" />
             <Reveal>
               <SymptomCheck items={g.symptoms} />
             </Reveal>

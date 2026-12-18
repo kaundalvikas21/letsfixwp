@@ -6,7 +6,7 @@ import { primaryCtaFor } from "@/config/cta";
 import { hubIdOf, nodes, routes, serviceIdOf, type FlatNode } from "@/config/routes";
 import { guidesFor } from "@/content";
 import { hubLead } from "@/content/hubs";
-import { hubPhotos } from "@/content/photos";
+import { heroArt } from "@/content/hero-art";
 import { cn } from "@/lib/utils";
 import { ClosingBand, PageMasthead, Section, ServiceCards, page, pageYMasthead, urgencyIcon } from "./parts";
 
@@ -42,14 +42,9 @@ export function HubTemplate({ node }: { node: FlatNode }) {
 
   return (
     <div className={cn(page, pageYMasthead)}>
-      {/* The hub's photograph used to sit in a 5-column box beside the lead. It is the band itself
-          now, which is what the owner asked for across every inner page and the shape /about/ had
-          already proved: the type on the picture rather than next to it. The 6 / empty / 5 split
-          goes with it, and so does the hand-written `sizes` for a 432px box that no longer exists.
-          The beat is unchanged, headline then lead then buttons, and `PageMasthead` holds it. */}
       <PageMasthead
         crumbs={nodeCrumbs(node.path)}
-        photo={hubPhotos[id]}
+        illustration={heroArt[id]}
         title={node.title}
         lead={hubLead[id]}
         actions={
