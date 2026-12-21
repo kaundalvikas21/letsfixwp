@@ -47,11 +47,11 @@ export function CityMapEntrance({ children, road, pin }: Props) {
 
     function stopWatching() {
       observer.disconnect();
-      image.removeEventListener("load", start);
+      image.removeEventListener("artready", start);
     }
 
     function start() {
-      if (started || !visible || !image.complete || !image.naturalWidth || reduced.matches) return;
+      if (started || !visible || !image.hasAttribute("data-decoded") || reduced.matches) return;
       started = true;
       stopWatching();
       host.dataset.settled = "true";
@@ -76,7 +76,7 @@ export function CityMapEntrance({ children, road, pin }: Props) {
     }
 
     observer.observe(host);
-    image.addEventListener("load", start);
+    image.addEventListener("artready", start);
     reduced.addEventListener("change", settle, { once: true });
     return () => {
       stopWatching();

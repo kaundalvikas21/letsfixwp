@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterHeroImage } from "@/components/motion/hero/afterHeroImage";
 import styles from "./Studio.module.css";
 
 const vertex = `
@@ -71,7 +72,7 @@ function createLight(canvas: HTMLCanvasElement) {
 
 export function StudioLight() {
   const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
+  useEffect(() => afterHeroImage(ref.current!, () => {
     const canvas = ref.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const light = createLight(canvas);
@@ -109,7 +110,7 @@ export function StudioLight() {
       document.removeEventListener("visibilitychange", sync);
       light?.dispose();
     };
-  }, []);
+  }), []);
 
   return <canvas ref={ref} aria-hidden="true" className={styles.ambient} width={540} height={310} />;
 }

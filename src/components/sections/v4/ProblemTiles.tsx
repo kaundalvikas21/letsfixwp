@@ -1,6 +1,6 @@
 import { SectionHeading } from "@/components/Headings";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { getGuide, getService, matchIndex } from "@/content";
 import { guideArt, heroArt, heroImagePath, type HeroScene } from "@/content/hero-art";
 import { HUB_LABELS, nodeByPath, routes } from "@/config/routes";
@@ -58,7 +58,7 @@ const tiles: Tile[] = matchIndex.map((c) => {
       >
         <span className="relative mb-4 flex justify-center">
           {Mark && <Mark weight="duotone" aria-hidden className="absolute left-0 top-0 size-5 text-accent-text" />}
-          <Image
+          <SiteImage
             src={heroImagePath(scene)}
             alt=""
             width={1200}

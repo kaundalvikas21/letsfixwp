@@ -969,9 +969,9 @@ h2[data-rv-dir="clip"] {
 }
 
 @utility hero-settle {
-  animation: hero-zoom 1200ms var(--motion-ease) both;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.reveal-js) &:not([data-decoded]) { scale: 1.06; }
+    &[data-decoded] { animation: hero-zoom 1200ms var(--motion-ease) both; }
   }
 }
 

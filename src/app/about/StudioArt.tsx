@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { StudioLight } from "./StudioLight";
 import styles from "./Studio.module.css";
 
@@ -10,14 +10,13 @@ export function StudioArt() {
     <>
       <StudioLight />
       <div className={styles.artwork} aria-hidden="true">
-        <Image
+        <SiteImage
           src="/site_images/company/studio.webp"
           alt=""
           width={1536}
           height={1024}
-          unoptimized
-          loading="eager"
-          fetchPriority="high"
+          sizes="(max-width: 900px) 100vw, 58.5vw"
+          preload
         />
         <svg viewBox="0 0 1536 1024" fill="none">
           <defs>

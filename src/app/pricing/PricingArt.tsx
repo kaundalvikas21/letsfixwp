@@ -26,11 +26,11 @@ export function PricingArt({ scene, children }: { scene: Scene; children: ReactN
 
     function disconnect() {
       observer.disconnect();
-      image.removeEventListener("load", start);
+      image.removeEventListener("artready", start);
     }
 
     function start() {
-      if (!visible || !image.complete || !image.naturalWidth || reduced.matches) return;
+      if (!visible || !image.hasAttribute("data-decoded") || reduced.matches) return;
       disconnect();
       art.dataset.play = "true";
     }
@@ -41,7 +41,7 @@ export function PricingArt({ scene, children }: { scene: Scene; children: ReactN
     }
 
     observer.observe(art);
-    image.addEventListener("load", start);
+    image.addEventListener("artready", start);
     reduced.addEventListener("change", stop, { once: true });
     return () => {
       disconnect();

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import type { Icon } from "@phosphor-icons/react";
 import { CaretDownIcon, CaretRightIcon, CheckIcon, WarningIcon, WarningOctagonIcon, WrenchIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import Link from "next/link";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { breadcrumbLd, JsonLd, type Crumb } from "@/components/JsonLd";
@@ -678,7 +678,7 @@ export function LinkCards({ items, cols = 2 }: { items: LinkCardItem[]; cols?: 2
             )}>
               {i.illustration && (
                 <span className="absolute inset-x-8 top-0 -z-10 h-[185px] lg:inset-y-0 lg:right-2 lg:left-auto lg:h-auto lg:w-[43%] lg:[mask-image:linear-gradient(to_right,transparent,black_16%)]">
-                  <Image src={i.illustration} alt="" fill sizes="(min-width: 1024px) 245px, 278px" className="object-contain" />
+                  <SiteImage src={i.illustration} alt="" fill sizes="(min-width: 1024px) 245px, 278px" className="object-contain" />
                 </span>
               )}
               <span className={cn("flex flex-col", i.illustration ? "lg:w-[55%]" : "h-full")}>
@@ -795,7 +795,7 @@ export function RealScreen({
   const { width, height } = pngSize(file); // the real shape, so the reserved box is the final box
   return (
     <figure className={cn("overflow-hidden rounded-[14px] bg-surface-2 p-2", className)}>
-      <Image src={src} alt={alt} width={width} height={height} preload={preload} sizes={sizes} className="rounded-[14px]" />
+      <SiteImage src={src} alt={alt} width={width} height={height} preload={preload} sizes={sizes} className="rounded-[14px]" />
     </figure>
   );
 }
@@ -868,7 +868,7 @@ export function RemoteTrack() {
             </span>
 
             <div className={cn(card, "relative h-full", first && "border-accent")}>
-              <Image
+              <SiteImage
                 src={`/site_images/company/${r.illustration}.webp`}
                 alt=""
                 width={1080}

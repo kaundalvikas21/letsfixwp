@@ -1,6 +1,6 @@
 import { PageHeading, SectionHeading } from "@/components/Headings";
 import type { Metadata } from "next";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { variations } from "@/config/variations";
 import { routes } from "@/config/routes";
 
@@ -45,7 +45,7 @@ export default function Preview() {
             {/* One box for all three, and the whole capture shown inside it: cropping would flatter whichever
                 design happened to be screenshotted widest. */}
             <div className="mt-5 grid aspect-[16/10] place-items-center overflow-hidden border border-line bg-bg">
-              <Image
+              <SiteImage
                 src={v.shot}
                 alt={`The ${v.name} home page`}
                 width={1440}

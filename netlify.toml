@@ -1,4 +1,12 @@
 # Netlify deploy config.
+[[headers]]
+  for = "/responsive/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/responsive/*.avif"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
 #
 # The [[plugins]] block is declared rather than left to auto-install, because auto-install did not
 # happen. Measured against the first deploy of this site: the build succeeded, but no adapter ran,

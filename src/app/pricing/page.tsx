@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BookLink, ChatButton, CheckLink, QuoteLink } from "@/components/Cta";
 import { collectionLd, faqLd, JsonLd, nodeCrumbs } from "@/components/JsonLd";
 import { ClientClips } from "@/components/sections/v4/ClientClips";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { ClosingBand, Faqs, PageMasthead, Promises, Section, TickList, page, pageYMasthead } from "@/components/templates/parts";
 import { brand } from "@/config/brand";
 import { HUB_LABELS, hubIdOf, hubNodes, routes } from "@/config/routes";
@@ -186,14 +186,13 @@ export default function Pricing() {
         backdrop={
           <div className={styles.art} aria-hidden="true">
             <PricingArt scene="quote">
-              <Image
+              <SiteImage
                 src="/site_images/pricing/estimate-illustration.webp"
                 alt=""
                 width={1774}
                 height={887}
-                sizes="(max-width: 767px) 128vw, 67vw"
-                loading="eager"
-                fetchPriority="high"
+                sizes="(max-width: 767px) 128vw, calc(200vw / 3)"
+                preload
               />
             </PricingArt>
           </div>
@@ -270,7 +269,7 @@ export default function Pricing() {
                 </div>
 
                 <PricingArt scene={w.art}>
-                  <Image
+                  <SiteImage
                     src={`/site_images/pricing/${w.art}.webp`}
                     alt=""
                     width={960}
