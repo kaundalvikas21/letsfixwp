@@ -1,5 +1,5 @@
 import { SectionHeading } from "@/components/Headings";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { BookLink, ChatButton } from "@/components/Cta";
 import { hasScreen } from "@/components/Photo";
 import { BeforeAfter } from "./BeforeAfter";
@@ -8,7 +8,7 @@ const BROKEN = "/screens/critical-error-on-this-website.png";
 const RESTORED = "/screens/restored.png";
 
 const shot = (src: string, alt: string) => (
-  <Image src={src} alt={alt} fill sizes="(min-width: 960px) 44rem, 92vw" className="object-cover object-top" />
+  <SiteImage src={src} alt={alt} fill sizes="(min-width: 960px) 44rem, 92vw" className="object-cover object-top" />
 );
 
 /**

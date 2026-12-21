@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { heroImagePath, type HeroScene } from "@/content/hero-art";
 import { Playback } from "./Playback";
 import { Database } from "./Database";
@@ -64,7 +64,7 @@ export function HeroIllustration({ scene }: { scene: HeroScene }) {
   const Sequence = scenes[scene];
   return (
     <Playback key={scene}>
-      <Image
+      <SiteImage
         src={heroImagePath(scene)}
         alt=""
         width={1200}

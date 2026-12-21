@@ -121,6 +121,21 @@ export const metadata: Metadata = {
  * than an empty one.
  */
 const revealScript = `(function(){
+  // Listen before parsing any page images. Cached and slow loads take the same
+  // path, including images inserted on client navigation before React hydrates.
+  document.addEventListener('load',function(event){
+    var img=event.target;
+    if(!(img instanceof HTMLImageElement)||!img.hasAttribute('data-site-image')||img.hasAttribute('data-decoded'))return;
+    var src=img.currentSrc;
+    function ready(){
+      if(!img.isConnected||!img.naturalWidth||src!==img.currentSrc)return;
+      img.setAttribute('data-decoded','');
+      img.dispatchEvent(new Event('artready'));
+    }
+    // A rejected decode on a loaded image still painted it. ready() skips only a superseded source.
+    if(img.decode)img.decode().then(ready,ready);
+    else ready();
+  },true);
   if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
   var d=document,root=d.documentElement,cs=getComputedStyle(root);
   root.classList.add('reveal-js');
@@ -195,6 +210,14 @@ const revealScript = `(function(){
       if(reduce.matches)continue;
       var move=el.getAttribute('data-rv-target')==='child'?el.firstElementChild:el;
       if(!move)continue;
+      // A fast scroll can beat native lazy loading. Never slide empty frames
+      // into view or hold the accompanying text hostage to a slow request.
+      if(move.querySelector('img[data-site-image]:not([data-decoded])')){
+        show(move);
+        var titles=el.querySelectorAll(HEAD);
+        for(j=0;j<titles.length;j++)if(titles[j].parentElement.closest(OWNER)===el)show(titles[j].firstElementChild);
+        continue;
+      }
       try{
         var clip=el.getAttribute('data-rv-dir')==='clip';
         move.animate(

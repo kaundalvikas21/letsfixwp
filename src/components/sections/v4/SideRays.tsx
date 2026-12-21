@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { afterHeroImage } from "@/components/motion/hero/afterHeroImage";
 
 /**
  * Volumetric light rays on a WebGL2 canvas. Vendored from reactbits.dev (`SideRays`), converted to
@@ -319,7 +320,7 @@ export function SideRays({
     wakeRef.current?.();
   });
 
-  useEffect(() => {
+  useEffect(() => afterHeroImage(canvasRef.current!, () => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -506,7 +507,7 @@ export function SideRays({
         gl.deleteProgram(shader.program);
       }
     };
-  }, [generation]);
+  }), [generation]);
 
   return (
     <div ref={containerRef} className={`relative size-full overflow-hidden ${className}`} style={style}>

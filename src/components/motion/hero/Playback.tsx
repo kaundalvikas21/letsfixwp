@@ -130,7 +130,7 @@ export function Playback({ children }: { children: ReactNode }) {
     reduced.addEventListener("change", sync);
     replay.addEventListener("click", restart);
 
-    // Use the exact responsive candidate that Next already loaded. Keep the
+    // Reuse the decoded responsive candidate. Keep the
     // original visible until even the clipped moving pieces are ready.
     function ready() {
       loaded = true;
@@ -142,8 +142,8 @@ export function Playback({ children }: { children: ReactNode }) {
       source.addEventListener("load", ready, { once: true });
       source.setAttribute("href", art.currentSrc);
     }
-    if (art.complete) prepare();
-    else art.addEventListener("load", prepare, { once: true });
+    if (art.hasAttribute("data-decoded")) prepare();
+    else art.addEventListener("artready", prepare, { once: true });
 
     return () => {
       disposed = true;
@@ -153,7 +153,7 @@ export function Playback({ children }: { children: ReactNode }) {
       }
       reduced.removeEventListener("change", sync);
       replay.removeEventListener("click", restart);
-      art.removeEventListener("load", prepare);
+      art.removeEventListener("artready", prepare);
       source?.removeEventListener("load", ready);
       reset();
     };

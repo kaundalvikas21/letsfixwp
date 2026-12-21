@@ -10597,3 +10597,20 @@ paused off screen, in a hidden tab and under reduced motion. Without WebGL, the 
   number in `brand.ts`, which is still unconfirmed site-wide.
 - Source in `watch-a-rescue/` (Hyperframes). Committed: compositions, voice takes, scripts. Ignored:
   renders, `score.wav` (rebuilt by `soundtrack.py`) and the font binaries.
+
+## Site-wide / images are pre-encoded at build, and hero motion waits for the decoded image
+
+`next/image` is replaced by `src/components/SiteImage.tsx`, a plain `<img>` fed by
+`scripts/prepare-images.mjs`. The script runs before `dev` and `build` and writes width sets with sharp
+into `public/responsive/` (gitignored, served with a one-year immutable cache) plus `images.json`,
+which `SiteImage` reads on the server. Paintings in `site_images/` and `videos/` get AVIF with a WebP
+fallback inside a `<picture>`. Illustrations and screenshots get WebP only. Encodes are written under
+a temp name and renamed into place, so an interrupted run never leaves a truncated file behind.
+
+- The reveal script in `layout.tsx` marks each loaded and decoded `img[data-site-image]` with
+  `data-decoded` and fires `artready`. A rejected decode on a loaded image still counts as ready, so
+  nothing waits forever on a painted image.
+- Hero motion (`hero-settle`, the studio artwork and its SVG, Playback, PricingArt, CityMapEntrance)
+  starts on `data-decoded`, never on an empty frame. The two WebGL effects create their context through
+  `afterHeroImage`. A reveal whose images are not decoded yet is shown in place, without the slide.
+- A new image renders from its original until the next `npm run dev` or build encodes it.

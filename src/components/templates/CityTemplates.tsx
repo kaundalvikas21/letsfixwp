@@ -1,5 +1,5 @@
 import { CaretRightIcon } from "@phosphor-icons/react/ssr";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import Link from "next/link";
 import { ChatButton, QuoteLink } from "@/components/Cta";
 import { faqLd, JsonLd, nodeCrumbs, serviceLd } from "@/components/JsonLd";
@@ -58,14 +58,13 @@ for (const c of cities) if (!journeys[c.slug]) throw new Error(`CityTemplates: c
 function CityBackdrop({ slug = "eight-cities" }: { slug?: string }) {
   return (
     <CityMapEntrance key={slug} {...journeys[slug]}>
-      <Image
+      <SiteImage
         src={`/site_images/city-editorial/${slug}.webp`}
         alt=""
         width={1774}
         height={887}
-        sizes={`(max-width: 767px) ${slug === "eight-cities" ? 100 : 112}vw, (max-width: 1199px) 80vw, 67vw`}
-        loading="eager"
-        fetchPriority="high"
+        sizes={`(max-width: 767px) ${slug === "eight-cities" ? 100 : 112}vw, (max-width: 1199px) 80vw, calc(200vw / 3)`}
+        preload
       />
     </CityMapEntrance>
   );

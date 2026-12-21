@@ -1,5 +1,5 @@
 import { FilmSlateIcon } from "@phosphor-icons/react/ssr";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { ClipPlayer } from "@/components/ClipPlayer";
 import { videos, type Clip as ClipData, type VideoId } from "@/content/videos";
 import { hasScreen } from "@/components/Photo";
@@ -82,7 +82,7 @@ export function VideoSlotBox({
     >
       {clip ? (
         <ClipPlayer clip={clip}>
-          <Image
+          <SiteImage
             src={clip.poster}
             alt=""
             fill

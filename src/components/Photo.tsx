@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import Image from "next/image";
+import SiteImage from "@/components/SiteImage";
 import { photos, type Photo as PhotoData, type PhotoId } from "@/content/photos";
 import { cn } from "@/lib/utils";
 
@@ -24,14 +24,13 @@ export function Photo({
 }) {
   const p: PhotoData = photos[id];
   return (
-    <Image
+    <SiteImage
       src={p.src}
       width={p.width}
       height={p.height}
       alt={decorative ? "" : p.alt}
       sizes={sizes}
-      loading={preload ? "eager" : undefined}
-      fetchPriority={preload ? "high" : undefined}
+      preload={preload}
       style={p.focus ? { objectPosition: p.focus } : undefined}
       className={cn("size-full object-cover", className)}
     />
@@ -45,7 +44,7 @@ export const hasScreen = (src: string) => existsSync(join(process.cwd(), "public
 export function Screen({ src, alt, sizes, className }: { src: string; alt: string; sizes: string; className?: string }) {
   return (
     <div className={cn("overflow-hidden rounded-[20px] bg-surface p-2 shadow-card", className)}>
-      <Image src={src} alt={alt} width={1600} height={1000} sizes={sizes} className="rounded-[12px]" />
+      <SiteImage src={src} alt={alt} width={1600} height={1000} sizes={sizes} className="rounded-[12px]" />
     </div>
   );
 }
