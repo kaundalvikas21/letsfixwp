@@ -152,6 +152,10 @@ Confirmed by the owner on 2026-10-22, and safe to say on the site: a broken site
 any change (`backupFirst`); we work through a login you create for us and never ask for your password, and
 that access is removed when the work is done (`ownLogin`, `accessRemoved`).
 
+Confirmed by the owner on 2026-12-21, for the About film: a fix is tried on a private copy of the site
+before it goes to the live one, and the client gets a note explaining what changed. These are process
+steps, not `brand.claims` entries.
+
 Not confirmed, and not to be written as fact: **`vetted`** ("every engineer is vetted") is also the wrong
 description now, because the work is done by an in-house team rather than a screened contractor bench, so
 copy should say in-house, not vetted. **`bookingMinutes`** (booking takes about two minutes) and

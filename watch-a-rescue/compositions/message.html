@@ -1,0 +1,42 @@
+<template>
+  <style>
+@font-face{font-family:Manrope;src:url('assets/fonts/Manrope.ttf')}
+@font-face{font-family:Mono;src:url('assets/fonts/JetBrainsMono.ttf')}
+#root{position:absolute;inset:0;overflow:hidden;background:#101820;color:#fff1d7;font:650 48px/1.2 Manrope,sans-serif;letter-spacing:-1px}
+*{box-sizing:border-box}
+.ink{position:absolute;inset:0;background-image:url('assets/shop.webp');background-size:202% 202%;background-position:0 0}
+.credit{font:600 27px/1.25 Mono,monospace;text-transform:uppercase;letter-spacing:2.4px;color:#ff8752}
+h1,h2,p{margin:0}
+h1{font:800 85px/1.04 Manrope;letter-spacing:-4px}
+i{font-style:normal;color:#ff7741}
+.side{position:absolute;inset:0 0 0 50%;overflow:hidden}
+.side .ink{width:1600px;left:-400px}
+.copy{position:absolute;left:156px;top:151px;width:630px}
+.rule{height:3px;background:currentColor;opacity:.3}
+.line{display:flex;gap:23px;align-items:center;line-height:1.2;font-weight:750;font-size:43px}
+.tick{display:block;width:55px;height:55px;flex-shrink:0}
+.warm{background:#ffefd1;color:#141f2a;position:absolute;inset:0}
+.warm .credit{color:#9e3620}
+.full{position:absolute;inset:0}
+.tag{position:absolute;left:140px;top:96px;color:#fff5de;background:#141d25;padding:14px 24px;font:600 26px Mono;border-left:8px solid #ff642f}
+
+.ink{background-position:100% 0}.copy h1{margin:28px 0 48px;font-size:78px}.rows{width:545px}
+.row{border-top:2px solid #af9e88;padding:23px 0;font-weight:800;font-size:46px}.row b{font:500 31px Mono;color:#ab3d23;margin-right:29px}
+.safe{background:#162533;color:#ffedcf;display:inline-block;padding:18px 26px;font-size:40px;margin-top:32px}
+.send{position:absolute;left:310px;top:350px;rotate:11deg}
+  </style>
+  <div id="root" data-composition-id="message" data-width="1600" data-height="1000" data-layout-allow-overlap data-layout-allow-overflow>
+<div class="warm"><div class="side"><div class="ink"></div><div class="send"><svg viewBox="0 0 150 150" width="145"><path d="M13 64 136 14 84 139 63 86Z" fill="#ff7039"/><path d="M63 86 136 14" stroke="#142133" stroke-width="6"/></svg></div></div>
+<div class="copy"><div class="credit">Mira’s message</div><h1>What to send</h1>
+<div class="rows"><div class="row"><b>01</b>Page address</div><div class="row"><b>02</b>What you tried</div><div class="row"><b>03</b>What happened</div></div><div class="safe">Leave passwords out.</div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({paused:true, defaults:{ease:"power3.out"}});
+    tl.from(".copy h1,.credit",{opacity:0,y:26,stagger:.09,duration:.5},0)
+.from(".row",{x:-35,opacity:0,stagger:1.04,duration:.36},1.89)
+.from(".safe",{y:28,opacity:0,duration:.46},5.8)
+.from(".send",{scale:.65,opacity:0,duration:.46},.55)
+.to(".send",{x:80,y:-136,opacity:0,duration:.55,ease:"power2.in"},6.95);
+    window.__timelines["message"] = tl;
+  </script>
+</template>

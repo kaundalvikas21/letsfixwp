@@ -1,5 +1,5 @@
 /**
- * Video slots. NOTHING HERE IS FILMED YET, and every `clip` is null on purpose.
+ * Video slots. Leave a clip null until its film, poster and captions are ready.
  *
  * A slot renders a composed empty state naming what will play there, and becomes a real player the
  * moment its `clip` is filled in. That is the same existence gate the screen captures already run
@@ -73,7 +73,7 @@ export type VideoSlot = {
 };
 
 export const videos: Record<VideoId, VideoSlot> = {
-  // The one filmed slot on the site. It is a drawn brand film (3D voxel figures on a desk, made in code),
+  // The home page uses a drawn brand film (3D voxel figures on a desk, made in code),
   // not a recording of a client's site, and the label says so: it describes how a fix runs rather than
   // claiming to be evidence of one. It states only the promises the owner has confirmed in PRODUCT.md
   // (fixed price agreed first, full backup before any change, a login the client creates and never their
@@ -93,8 +93,16 @@ export const videos: Record<VideoId, VideoSlot> = {
     },
   },
   "how-a-rescue-runs": {
-    label: "How a rescue runs, from the first message to the site loading again.",
-    clip: null,
+    label: "An illustrated example of how we fix a stalled WooCommerce checkout and verify the order.",
+    clip: {
+      src: "/videos/how-a-rescue-runs.mp4",
+      poster: "/videos/how-a-rescue-runs.jpg",
+      captions: "/videos/how-a-rescue-runs.vtt",
+      width: 1600,
+      height: 1000,
+      alt: "Mira’s checkout rescue, from a stuck Place order button to a successful test order",
+      seconds: 56,
+    },
   },
   "a-site-brought-back": {
     label: "A WordPress site going from a fatal error back to loading normally.",

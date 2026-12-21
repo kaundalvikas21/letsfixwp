@@ -1,0 +1,43 @@
+<template>
+  <style>
+@font-face{font-family:Manrope;src:url('assets/fonts/Manrope.ttf')}
+@font-face{font-family:Mono;src:url('assets/fonts/JetBrainsMono.ttf')}
+#root{position:absolute;inset:0;overflow:hidden;background:#101820;color:#fff1d7;font:650 48px/1.2 Manrope,sans-serif;letter-spacing:-1px}
+*{box-sizing:border-box}
+.ink{position:absolute;inset:0;background-image:url('assets/shop.webp');background-size:202% 202%;background-position:0 0}
+.credit{font:600 27px/1.25 Mono,monospace;text-transform:uppercase;letter-spacing:2.4px;color:#ff8752}
+h1,h2,p{margin:0}
+h1{font:800 85px/1.04 Manrope;letter-spacing:-4px}
+i{font-style:normal;color:#ff7741}
+.side{position:absolute;inset:0 0 0 50%;overflow:hidden}
+.side .ink{width:1600px;left:-400px}
+.copy{position:absolute;left:156px;top:151px;width:630px}
+.rule{height:3px;background:currentColor;opacity:.3}
+.line{display:flex;gap:23px;align-items:center;line-height:1.2;font-weight:750;font-size:43px}
+.tick{display:block;width:55px;height:55px;flex-shrink:0}
+.warm{background:#ffefd1;color:#141f2a;position:absolute;inset:0}
+.warm .credit{color:#9e3620}
+.full{position:absolute;inset:0}
+.tag{position:absolute;left:140px;top:96px;color:#fff5de;background:#141d25;padding:14px 24px;font:600 26px Mono;border-left:8px solid #ff642f}
+
+.copy{top:206px}.copy h1{margin-top:31px;font-size:83px}.package{width:276px;margin-top:68px}
+.slip{position:absolute;left:835px;top:116px;width:570px;height:742px;background:#fff0d0;color:#172333;padding:57px 53px;clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,96.66666666666667% 98.3%,93.33333333333333% 100%,90% 98.3%,86.66666666666667% 100%,83.33333333333333% 98.3%,80% 100%,76.66666666666667% 98.3%,73.33333333333333% 100%,70% 98.3%,66.66666666666666% 100%,63.333333333333336% 98.3%,60% 100%,56.666666666666664% 98.3%,53.333333333333336% 100%,50% 98.3%,46.666666666666664% 100%,43.333333333333336% 98.3%,40% 100%,36.666666666666664% 98.3%,33.33333333333333% 100%,30% 98.3%,26.66666666666667% 100%,23.33333333333333% 98.3%,20% 100%,16.66666666666667% 98.3%,13.333333333333329% 100%,10% 98.3%,6.666666666666671% 100%,3.3333333333333286% 98.3%,0% 100%)}
+.stub{font:800 41px Mono;letter-spacing:4px;text-align:center;margin-bottom:31px}.line{margin:58px 0;gap:24px;letter-spacing:-1.5px}.tick{width:66px;height:66px}
+  </style>
+  <div id="root" data-composition-id="proof" data-width="1600" data-height="1000" data-layout-allow-overlap data-layout-allow-overflow>
+<div class="copy"><div class="credit">WooCommerce</div><h1>One test order.<br/><i>Three checks.</i></h1>
+<div class="package"><svg class="parcel" viewBox="0 0 235 200" fill="none" stroke="#14212b" stroke-width="6" stroke-linejoin="round"><path d="M10 56 122 10 225 47 120 99Z" fill="#ffad60"/><path d="M10 56 120 99 120 192 10 144Z" fill="#ff7239"/><path d="M120 99 225 47 225 141 120 192Z" fill="#e05027"/><path d="M68 169V80L171 29M177 166V72L65 33" stroke="#fff1d7" stroke-width="11"/><path d="M117 56 Q35 7 53 46 Q59 63 117 56 Q186 -7 171 42 Q162 63 117 56Z" stroke="#14212b" stroke-width="7"/></svg></div></div>
+<div class="slip"><div class="stub">TEST ORDER</div><div class="rule"></div>
+<div class="line"><svg viewBox="0 0 56 56" class="tick" fill="none"><circle cx="28" cy="28" r="25" fill="#ff693b"/><path d="M15 28 L24 37 L41 19" stroke="#141d25" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Confirmation<br/>on screen</div></div><div class="line"><svg viewBox="0 0 56 56" class="tick" fill="none"><circle cx="28" cy="28" r="25" fill="#ff693b"/><path d="M15 28 L24 37 L41 19" stroke="#141d25" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Order recorded<br/>in the shop</div></div><div class="line"><svg viewBox="0 0 56 56" class="tick" fill="none"><circle cx="28" cy="28" r="25" fill="#ff693b"/><path d="M15 28 L24 37 L41 19" stroke="#141d25" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Email in the<br/>test inbox</div></div></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({paused:true, defaults:{ease:"power3.out"}});
+    tl.from(".copy h1,.credit",{opacity:0,y:20,duration:.47,stagger:.1},0)
+.from(".package",{x:1028,y:-55,scale:.8,duration:.86,ease:"power2.inOut"},0)
+.from(".slip",{y:-880,rotation:-4,duration:1.05,ease:"power3.inOut"},.6)
+.from(".line",{opacity:0,y:-23,duration:.4,stagger:1.85},3.96)
+.from(".tick",{scale:.2,duration:.5,stagger:1.85,ease:"back.out(1.25)"},4.25)
+.to(".slip",{y:18,duration:.22,stagger:.1},8.1);
+    window.__timelines["proof"] = tl;
+  </script>
+</template>

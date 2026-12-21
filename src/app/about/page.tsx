@@ -4,7 +4,7 @@ import { BookLink, ChatButton } from "@/components/Cta";
 import { aboutLd, JsonLd, nodeCrumbs } from "@/components/JsonLd";
 import { HoverFill } from "@/components/HoverFill";
 import { CountUp, Stagger } from "@/components/motion";
-import { ClosingBand, LinkCards, PageMasthead, RemoteTrack, Section, h2, page, pageYMasthead } from "@/components/templates/parts";
+import { Breadcrumbs, ClosingBand, LinkCards, RemoteTrack, Section, h2, page, pageYMasthead } from "@/components/templates/parts";
 import { VideoFrame } from "@/components/VideoFrame";
 import { brand } from "@/config/brand";
 import { hubIdOf, hubNodes, routes } from "@/config/routes";
@@ -12,6 +12,8 @@ import { cities, guides, services } from "@/content";
 import { heroArt, heroImagePath } from "@/content/hero-art";
 import { hubLead } from "@/content/hubs";
 import { cn } from "@/lib/utils";
+import { StudioArt } from "./StudioArt";
+import styles from "./Studio.module.css";
 
 const description = "WordPress engineers for sites that are down, hacked or slow, plus care plans and development.";
 
@@ -25,19 +27,24 @@ export default function About() {
   return (
     <div className={cn(page, pageYMasthead)}>
       <JsonLd data={aboutLd({ name: `About ${brand.name}`, description, path: routes.about })} />
-      <PageMasthead
-        crumbs={nodeCrumbs(routes.about)}
-        minH="md:min-h-0"
-        className="border-b border-line"
-        title={`About ${brand.name}`}
-        lead="We fix WordPress sites that are down, hacked or slow, look after them afterwards, and build new ones."
-        actions={
-          <>
+      <header className={cn("full-bleed relative isolate flex flex-col overflow-hidden border-b border-line", styles.studio)}>
+        <div className={page}>
+          <Breadcrumbs items={nodeCrumbs(routes.about)} tone="photo" />
+        </div>
+        <div className={cn(page, "my-auto", styles.copy)}>
+          <h1 className={styles.headline}>
+            <span>Meet the people</span>{" "}<span>who fix WordPress.</span>
+          </h1>
+          <p className={styles.intro}>
+            We’re the engineers who get your WordPress site back online, fix what went wrong and keep it running.
+          </p>
+          <div className={styles.buttons}>
             <BookLink location="about:hero" className="btn-primary" />
             <ChatButton location="about:hero" className="btn-secondary" />
-          </>
-        }
-      />
+          </div>
+        </div>
+        <StudioArt />
+      </header>
 
       {/* This section once had to refuse `reveal` altogether: the banner puts its heading within a
           few pixels of the fold at 768, it parked inside its own entry range at load, and a scrubbed

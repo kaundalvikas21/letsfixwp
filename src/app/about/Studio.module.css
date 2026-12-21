@@ -1,0 +1,144 @@
+.studio {
+  padding: clamp(36px, 4.4vw, 80px) 0;
+  min-height: clamp(494px, 39vw, 860px);
+  background: radial-gradient(ellipse at 54% 53%, #291711, transparent 55%), #0c0c0e;
+}
+
+.copy { padding-top: 36px; }
+
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.12vw, 76px);
+  font-weight: 800;
+  letter-spacing: -.052em;
+  line-height: 1.045;
+  font-variation-settings: "opsz" 64;
+}
+
+.headline span { display: block; }
+
+.intro {
+  font-size: clamp(17px, 1.25vw, 21px);
+  line-height: 1.56;
+  margin-top: 22px;
+  color: #e4dfdc;
+  max-width: min(38vw, 440px);
+  text-wrap: pretty;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.ambient, .artwork {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambient {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+
+.artwork {
+  width: 58.5vw;
+  aspect-ratio: 1.5;
+  right: 0;
+  bottom: 0;
+  mask-image: linear-gradient(90deg, transparent, #0002 8%, #000 24%);
+  transform-origin: 61% 59%;
+}
+
+.artwork img, .artwork svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glow { mix-blend-mode: screen; }
+.shutter { opacity: 0; }
+
+@media (width >= 1600px) {
+  .artwork { mask-image: linear-gradient(90deg, transparent, #0002 11%, #000 26%); }
+  .headline { font-size: clamp(56px, 3.3vw, 64px); }
+}
+
+@media (900px < width < 1300px) {
+  .artwork {
+    width: 58vw;
+    mask-image: linear-gradient(90deg, transparent, #000 24%), linear-gradient(transparent, #000 10%);
+    mask-composite: intersect;
+  }
+  .headline { font-size: 4.1vw; }
+  .studio { min-height: max(420px, 39vw); }
+}
+
+@media (width <= 900px) {
+  .studio { padding: 24px 0 0; min-height: 0; }
+  .ambient { opacity: .63; }
+  .artwork {
+    position: relative;
+    width: 100%;
+    margin-top: 16px;
+    mask-image: linear-gradient(transparent, #000 10%);
+  }
+  .copy { padding-top: 32px; }
+  .headline { font-size: clamp(31px, 9.1vw, 56px); line-height: 1.06; }
+  .intro { margin-top: 16px; font-size: 17px; max-width: 48ch; }
+  .buttons { margin-top: 20px; gap: 8px; }
+  .buttons > * { font-size: 14px; padding-inline: 13px 7px; }
+}
+
+@keyframes settle {
+  from { transform: scale(1.052); opacity: .6; }
+}
+@keyframes enter {
+  from { transform: translateY(13px); opacity: 0; }
+}
+/* The h1 is the LCP element: transform only, painted from the first frame (see .hero-title-line). */
+@keyframes rise-in {
+  from { transform: translateY(13px); }
+}
+@keyframes revealCode {
+  0%, 7% { transform: scaleX(1); }
+  23%, 100% { transform: scaleX(0); }
+}
+@keyframes draw {
+  0%, 28% { stroke-dashoffset: 1; }
+  55%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes illuminate {
+  0%, 100% { opacity: .42; }
+  50% { opacity: .93; }
+}
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(10px); }
+  30% { opacity: .65; }
+  100% { opacity: 0; transform: translateY(-36px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .artwork { animation: settle 1.25s cubic-bezier(.2, .72, .25, 1) both; }
+  .intro, .buttons { animation: enter .66s cubic-bezier(.2, .75, .25, 1) backwards; }
+  .headline span { animation: rise-in .66s cubic-bezier(.2, .75, .25, 1) backwards; }
+  .headline span + span { animation-delay: 85ms; }
+  .intro, .buttons { animation-delay: 200ms; }
+  .shutter {
+    opacity: 1;
+    transform-origin: right;
+    transform-box: fill-box;
+    animation: revealCode 5.6s ease both;
+  }
+  .ring, .check { stroke-dasharray: 1; animation: draw 4.7s ease both; }
+  .check { animation-delay: .69s; }
+  .glow { animation: illuminate 5.8s ease-in-out infinite; }
+  .steam { animation: rise 3.6s ease-out infinite; }
+  .ambient[data-paused] + .artwork :is(.glow, .steam) { animation-play-state: paused; }
+}
