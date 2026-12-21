@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     // The brand film's source: browser modules for the Lemo-Opuscar renderer, not app code.
     "letsfixwp-film/**",
+    // The About film's Hyperframes source, with vendored gsap.min.js: not app code.
+    "watch-a-rescue/**",
   ]),
 ]);
 

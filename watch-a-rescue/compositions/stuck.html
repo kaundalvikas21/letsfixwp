@@ -1,0 +1,49 @@
+<template>
+  <style>
+@font-face{font-family:Manrope;src:url('assets/fonts/Manrope.ttf')}
+@font-face{font-family:Mono;src:url('assets/fonts/JetBrainsMono.ttf')}
+#root{position:absolute;inset:0;overflow:hidden;background:#101820;color:#fff1d7;font:650 48px/1.2 Manrope,sans-serif;letter-spacing:-1px}
+*{box-sizing:border-box}
+.ink{position:absolute;inset:0;background-image:url('assets/shop.webp');background-size:202% 202%;background-position:0 0}
+.credit{font:600 27px/1.25 Mono,monospace;text-transform:uppercase;letter-spacing:2.4px;color:#ff8752}
+h1,h2,p{margin:0}
+h1{font:800 85px/1.04 Manrope;letter-spacing:-4px}
+i{font-style:normal;color:#ff7741}
+.side{position:absolute;inset:0 0 0 50%;overflow:hidden}
+.side .ink{width:1600px;left:-400px}
+.copy{position:absolute;left:156px;top:151px;width:630px}
+.rule{height:3px;background:currentColor;opacity:.3}
+.line{display:flex;gap:23px;align-items:center;line-height:1.2;font-weight:750;font-size:43px}
+.tick{display:block;width:55px;height:55px;flex-shrink:0}
+.warm{background:#ffefd1;color:#141f2a;position:absolute;inset:0}
+.warm .credit{color:#9e3620}
+.full{position:absolute;inset:0}
+.tag{position:absolute;left:140px;top:96px;color:#fff5de;background:#141d25;padding:14px 24px;font:600 26px Mono;border-left:8px solid #ff642f}
+
+.order{position:absolute;top:524px;left:164px;width:610px;background:#111e29;border:3px solid #fce6bf;border-radius:28px;padding:42px}
+.order h1{font-size:70px;margin-top:14px}
+.order svg{position:absolute;top:63px;right:30px;width:100px}
+.focus{position:absolute;left:171px;top:756px;background:#ff6b38;color:#141d25;padding:13px 27px;transform-origin:0% 50%;font-weight:850}
+  </style>
+  <div id="root" data-composition-id="stuck" data-width="1600" data-height="1000" data-layout-allow-overlap data-layout-allow-overflow>
+<div class="ink"></div>
+<div class="tag">AN ILLUSTRATED RESCUE</div>
+<div class="order">
+  <div class="credit">Checkout</div><h1>Place order</h1>
+  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#ff773b" stroke-width="11" stroke-dasharray="156 94" stroke-linecap="round"/></svg>
+</div>
+<div class="focus">Nothing happens.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({paused:true, defaults:{ease:"power3.out"}});
+    tl.fromTo(".ink",{scale:1.015},{scale:1.107,duration:7,ease:"none"},0)
+.from(".tag",{y:-20,opacity:0,duration:.38},.15)
+.from(".order",{y:85,opacity:0,duration:.47},1.28)
+.to(".order",{scale:.965,duration:.11,yoyo:true,repeat:1},2)
+.from(".order svg",{opacity:0,duration:.15},2)
+.to(".order svg",{rotation:1080,duration:4.75,ease:"none"},2)
+.from(".focus",{scaleX:.92,x:-36,opacity:0,duration:.42},2.94)
+.to(".order,.focus,.tag",{y:-20,opacity:0,duration:.26},6.48);
+    window.__timelines["stuck"] = tl;
+  </script>
+</template>

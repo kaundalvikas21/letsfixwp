@@ -10577,3 +10577,23 @@ no cue is clamped. Measured on /wordpress-fix/, from hydration to the first visi
 to about 150ms on dev, and the first mark at about 420ms after load on a production build (was about
 530ms). The sequence still ends in the same final state. The rest of the wait on dev is dev hydration
 (about 850ms), which a production build does in about 290ms.
+
+## /about/ / studio hero replaces the masthead (Task 116)
+
+The About masthead is now a dark studio scene: breadcrumbs, the h1 "Meet the people who fix WordPress.",
+one intro line, and the Book and Chat buttons, over the painted artwork `site_images/company/studio.webp`.
+`StudioArt` lays an SVG over the painting (a lamp glow, the code lines on the monitor wiping in, a ring and
+check drawing, steam off the mug). `StudioLight` adds a WebGL light behind it, throttled to 25fps and
+paused off screen, in a hidden tab and under reduced motion. Without WebGL, the CSS gradient on
+`.studio` is what shows. Styles live in `src/app/about/Studio.module.css`.
+
+- The h1 is a raw `<h1>`, not `PageHeading`, so it keeps the masthead rule by hand: its two lines rise
+  by transform only (`rise-in`) and are painted from the first frame. Only the intro and buttons fade.
+  Do not give the headline spans an opacity keyframe: the h1 is the LCP element.
+- Below 900px the artwork drops under the copy instead of sitting beside it.
+- The `how-a-rescue-runs` slot now plays *Watch a rescue*, 56 seconds, under "Watch a rescue". The owner
+  confirmed (21 Dec 2026) the two steps it shows beyond PRODUCT.md: fixes are tried on a private copy
+  first, and the client gets a note explaining what changed. Its "Mira calls us" line assumes the phone
+  number in `brand.ts`, which is still unconfirmed site-wide.
+- Source in `watch-a-rescue/` (Hyperframes). Committed: compositions, voice takes, scripts. Ignored:
+  renders, `score.wav` (rebuilt by `soundtrack.py`) and the font binaries.

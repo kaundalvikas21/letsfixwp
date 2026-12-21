@@ -1,0 +1,10 @@
+.hyperframes/
+.check.json
+assets/voice1.wav
+node_modules/
+renders/
+.thumbnails/
+.waveform-cache/
+assets/score.wav
+assets/fonts/*.ttf
+assets/fonts/*.woff2
