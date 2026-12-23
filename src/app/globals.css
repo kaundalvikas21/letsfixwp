@@ -100,6 +100,13 @@
     font-size: 17px;
     line-height: 1.6;
   }
+  /* A file path, URL or error code (ERR_TOO_MANY_REDIRECTS) is one unbreakable word, and a grid item's
+     min-width: auto grows to fit it, widening the page to 326-338px on a 320px phone. `anywhere`, not
+     `break-word`, because only `anywhere` counts toward min-content and lets the grid track stay put.
+     Text only: buttons and nav links keep their words whole. */
+  main :where(p, li, dd, td, figcaption, blockquote, h1, h2, h3, h4) {
+    overflow-wrap: anywhere;
+  }
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;

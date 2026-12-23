@@ -269,11 +269,13 @@ export function ClosingBand({
             {title}
           </SectionHeading>
         </div>
-        {/* Six columns, not five, and `md:flex-nowrap` with it. At 1440 the panel's inner width is
-            about 1008px, so a five-column track is ~395px and the widest pair the site has (BOOK at
-            ~150px beside CHAT at ~243px, plus the gap) needs ~405: the buttons wrapped into a
-            stack on every page. Six gives ~480 and the pair sits on one line at every intent. */}
-        <div className="flex flex-wrap gap-3 md:col-span-6 md:flex-nowrap md:justify-end">{actions}</div>
+        {/* Six columns, not five. At 1440 the panel's inner width is about 1008px, so a five-column
+            track is ~395px and the widest pair the site has (BOOK at ~150px beside CHAT at ~243px,
+            plus the gap) needs ~405: the buttons wrapped into a stack on every page. Six gives ~480
+            and the pair sits on one line at every intent. Never `flex-nowrap`: the labels do not
+            wrap and clip their overflow, so at 768 (a ~287px track) nowrap cut CHAT to "alk to an
+            engineer". Wrapping stacks the pair only where it cannot fit. */}
+        <div className="flex flex-wrap gap-3 md:col-span-6 md:justify-end">{actions}</div>
       </div>
     </section>
   );

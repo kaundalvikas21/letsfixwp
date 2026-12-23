@@ -10614,3 +10614,25 @@ a temp name and renamed into place, so an interrupted run never leaves a truncat
   starts on `data-decoded`, never on an empty frame. The two WebGL effects create their context through
   `afterHeroImage`. A reveal whose images are not decoded yet is shown in place, without the slide.
 - A new image renders from its original until the next `npm run dev` or build encodes it.
+
+## Site-wide / long words wrap on narrow phones, and the menu's CTA pair stacks
+
+A mobile sweep of every sitemap route at 320, 375 and 768px (23 Dec 2026) found two layout bugs.
+
+- At 320px six pages scrolled sideways (326-338px): `/wordpress-fix/critical-error/`,
+  `/wordpress-fix/login-redirect-issues/` and four guides. One unbreakable word (a file path,
+  `transparencyreport.google.com`, `ERR_TOO_MANY_REDIRECTS`) set the min-content of a grid item, and
+  `min-width: auto` let the item outgrow its track. `globals.css` now gives text inside `main`
+  (`p, li, dd, td, figcaption, blockquote, h1-h4`) `overflow-wrap: anywhere`. Use `anywhere`, not
+  `break-word`: only `anywhere` lowers min-content. Buttons and nav links are left alone.
+  `body { overflow-x: clip }` does not cover this case: it hides the overflow, but a phone's layout
+  viewport still grows to fit it.
+- The open mobile menu's "Talk to an engineer" + "Fix my site" pair needs 380px and its labels never
+  wrap, so below a 412px viewport `overflow: hidden` clipped the chat label to "lk to an engineer". The
+  row in `MegaMenu.tsx` is now `flex-wrap` with `flex-auto` buttons, so the pair stacks when it does not
+  fit. `flex-1` would not wrap, because its 0 basis never overflows the line. It wraps below md only:
+  from md, `md:flex-nowrap` keeps the pair on one line beside the support links, and the links wrap.
+- The closing band's action row (`templates/parts.tsx`) was `md:flex-nowrap`, which clipped CHAT to
+  "alk to an engineer" and cut off BOOK's icon at 768, on about 90 routes. It is plain `flex-wrap`
+  now. The six-column track still keeps the pair on one line at 1440; wrapping only happens where the
+  pair cannot fit.
