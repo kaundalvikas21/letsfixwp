@@ -139,15 +139,20 @@ export function MegaMenu({
               </li>
             ))}
           </ul>
-          <div className="flex items-center gap-2 md:ml-auto">
+          {/* The pair needs 380px and its labels never wrap, so on a phone narrower than 412px
+              `flex-1` squeezed CHAT to "lk to an engineer". Below md the row wraps instead, with
+              `flex-auto` because a 0 basis never triggers a wrap. From md the buttons are
+              `flex-none` and cannot shrink, so `md:flex-nowrap` is safe there: it holds the pair on
+              one line beside the support links, and the links wrap instead. */}
+          <div className="flex flex-wrap items-center gap-2 md:ml-auto md:flex-nowrap">
             <ChatButton
               location="menu"
-              className="btn-secondary flex-1 md:flex-none"
+              className="btn-secondary flex-auto md:flex-none"
               onClick={onNavigate}
             />
             <BookLink
               location="menu"
-              className="btn-primary flex-1 md:flex-none"
+              className="btn-primary flex-auto md:flex-none"
               onClick={onNavigate}
             />
           </div>
