@@ -39,10 +39,12 @@ export function MegaMenu({
   };
 
   return (
-    <>
+    // One scroll area below Close on phones. A fixed footer can leave less
+    // than a single row available for navigation in landscape.
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain md:contents">
       <nav
         aria-label="All pages"
-        className="flex-1 overflow-auto px-4 pb-10 md:px-6"
+        className="shrink-0 px-4 pb-10 md:flex-1 md:overflow-auto md:px-6"
       >
         <ul className="relative mx-auto max-w-5xl">
           {categories.map((c, i) => (
@@ -124,7 +126,7 @@ export function MegaMenu({
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-line px-4 py-4 md:px-6">
+      <div className="mt-auto shrink-0 border-t border-line px-4 py-4 md:px-6">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 md:flex-row md:items-center">
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
             {support.map((l) => (
@@ -144,7 +146,7 @@ export function MegaMenu({
               `flex-auto` because a 0 basis never triggers a wrap. From md the buttons are
               `flex-none` and cannot shrink, so `md:flex-nowrap` is safe there: it holds the pair on
               one line beside the support links, and the links wrap instead. */}
-          <div className="flex flex-wrap items-center gap-2 md:ml-auto md:flex-nowrap">
+          <div className="cta-row items-center gap-2 md:ml-auto md:flex-nowrap">
             <ChatButton
               location="menu"
               className="btn-secondary flex-auto md:flex-none"
@@ -158,6 +160,6 @@ export function MegaMenu({
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

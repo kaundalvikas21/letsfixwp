@@ -14,7 +14,7 @@ import { coreFileWarning } from "@/content/notices";
 import { guideArt } from "@/content/hero-art";
 import type { Guide } from "@/content/schema";
 import { cn, leadSentence } from "@/lib/utils";
-import { card, ClosingBand, ErrorCards, Faqs, PageMasthead, RealScreen, Section, page, pageYMasthead } from "./parts";
+import { ActionGroup, card, ClosingBand, ErrorCards, Faqs, PageMasthead, RealScreen, Section, page, pageYMasthead } from "./parts";
 import { ReadingRail } from "./ReadingRail";
 
 /**
@@ -78,7 +78,7 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
       {/* No top margin: the first Section's own 64/96 carries the gap, and the rail starts level with
           the body rather than 112px below the header. */}
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        <div data-rail-scope className={cn("lg:col-span-8", guideHeadings)}>
+        <div data-rail-scope className={cn("min-w-0 lg:col-span-8", guideHeadings)}>
           {/* The four sections below are the guide's argument, each with its own picture and its own
               3D motif (docs/layout-ledger.md Task 89): recognise it, see where it lives, try the
               safe things in order, know where to stop. Reveals sit on wrappers throughout, because
@@ -128,26 +128,13 @@ export function GuideTemplate({ guide: g }: { guide: Guide }) {
                 </div>
               </div>
 
-              {/* One wrapping row, not a `md:flex-row` split. The reading column is 704px and the
-                  panel's padding takes 64 of it, so the two buttons and the sentence never fit on
-                  one line here: forcing the split only made the buttons stack and the sentence sit
-                  beside the gap they left. Wrapping puts the sentence under them when it has to go
-                  there, and opposite them in any container wide enough to hold both. */}
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-7">
-                <div className="flex flex-wrap gap-3">
-                  <BookLink location={`${loc}:call-us`} service={parent.id} guide={g.slug} className="btn-primary" />
-                  <ChatButton location={`${loc}:call-us`} service={parent.id} className="btn-secondary" />
-                </div>
-                <p className="text-sm text-muted">
-                  Nothing down right now?{" "}
-                  <CheckLink
-                    location={`${loc}:call-us`}
-                    service={parent.id}
-                    icon={null}
-                    className="font-semibold text-text underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent"
-                  />
-                </p>
-              </div>
+              <ActionGroup
+                className="mt-5"
+                note={<>Nothing down right now? <CheckLink location={`${loc}:call-us`} service={parent.id} icon={null} /></>}
+              >
+                <BookLink location={`${loc}:call-us`} service={parent.id} guide={g.slug} className="btn-primary" />
+                <ChatButton location={`${loc}:call-us`} service={parent.id} className="btn-secondary" />
+              </ActionGroup>
             </div>
           </Section>
 

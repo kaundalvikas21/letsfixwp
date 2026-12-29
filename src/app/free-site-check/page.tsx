@@ -40,10 +40,7 @@ export default function FreeSiteCheck() {
     <div className={cn(page, pageY)}>
       <Breadcrumbs items={nodeCrumbs(routes.check)} />
 
-      {/* The h1 carries no `rise-in`: it is the LCP element on this route and an element at opacity
-          0 is not painted. The lead, the card and the chat line rise under it 70ms apart, and the
-          form rises with the card so the two columns arrive together rather than one chasing the
-          other across the page. */}
+      {/* The coverage card and the form enter together after the lead. */}
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-6">
           <PageHeading className={h1}>Free WordPress site check</PageHeading>
@@ -91,27 +88,15 @@ export default function FreeSiteCheck() {
                 {brand.claims.checkTurnaround ? `, within ${brand.claims.checkTurnaround}` : ""}. No call needed.
               </span>
             </p>
+            <p className="mt-2 text-sm text-muted">
+              Questions first?{" "}
+              <ChatButton
+                location="free-site-check"
+                icon={null}
+                className="cursor-pointer py-3 font-medium text-text underline underline-offset-4 transition-colors duration-200 hover:text-accent-text hover:no-underline motion-reduce:transition-none"
+              />
+            </p>
           </section>
-
-          {/* `icon={null}` and the underline treatment `FinalCta` already uses for this exact
-              shape. Without the first, the CHAT chip is a 28px grid box that forces the button to
-              48px in the middle of a 14px sentence, which is what this line was doing; without the
-              second, a bare `<button>` under Tailwind's preflight inherits the sentence completely
-              and there is nothing on screen to say it can be pressed. */}
-          <p className="rise-in mt-6 text-sm text-muted" style={{ animationDelay: "210ms" }}>
-            Questions first?{" "}
-            <ChatButton
-              location="free-site-check"
-              icon={null}
-              // `py-3` for the 44px target contract rule 5 asks for. `ChatButton` renders
-              // `inline-block`, so unlike a true inline box this padding does grow the line: the
-              // paragraph measures 44px rather than 20px, which is 24px of leading paid for a hit
-              // area a thumb can find. WCAG 2.5.8 would have exempted it as a target inline in a
-              // sentence, which is the exemption the three sibling `CheckLink`s on /guides/,
-              // /pricing/ and the guide template rely on; this one does not need to.
-              className="cursor-pointer py-3 font-medium text-text underline underline-offset-4 transition-colors duration-200 hover:text-accent-text hover:no-underline motion-reduce:transition-none"
-            />
-          </p>
         </div>
 
         <div className="rise-in lg:col-span-6" style={{ animationDelay: "140ms" }}>

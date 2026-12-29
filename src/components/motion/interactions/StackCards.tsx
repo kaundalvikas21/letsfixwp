@@ -48,7 +48,7 @@ export function StackCards({ label, children }: { label: string; children: React
 
   return (
     <MotionFeatures>
-      <ol aria-label={label} className="mt-8 hidden pb-[14vh] min-[900px]:block">
+      <ol aria-label={label} className="mt-8 hidden min-[900px]:block">
         {items.map((child, i) => (
           <m.li
             key={i}

@@ -278,12 +278,8 @@ export default function Pricing() {
                   />
                 </PricingArt>
 
-                {/* `animate={false}`: this list carries its own `reveal`, and the grid above already
-                    has one. Two levels is a `reveal` inside a `reveal`, and the rule is one per
-                    section so nothing animates twice. */}
-                <div>
-                  <TickList items={s.deliverables.slice(0, 4)} animate={false} />
-                </div>
+                {/* Share spare height between benefits to keep the final benefit close to the button. */}
+                <TickList items={s.deliverables.slice(0, 4)} animate={false} className="md:content-between" />
 
                 {/* `mt-auto` is the mobile arm, where the cards are not a subgrid and nothing
                     aligns them; from md the shared fourth row does the same job. */}
@@ -427,15 +423,10 @@ export default function Pricing() {
             <ChatButton location="pricing:closing" className="btn-secondary" />
           </>
         }
+        note={brand.claims.checkTurnaround && (
+          <>Not urgent? <CheckLink location="pricing" icon={null} />, back in {brand.claims.checkTurnaround}.</>
+        )}
       />
-      {/* `checkTurnaround` is a confirmed claim ("two working days") and the only turnaround figure
-          on the site that is not null, so it is the one number this page may print. Gated, because
-          an unconfirmed claim renders nothing. */}
-      {brand.claims.checkTurnaround && (
-        <p className="mt-6 text-sm text-muted">
-          Not urgent? <CheckLink location="pricing" icon={null} />, back in {brand.claims.checkTurnaround}.
-        </p>
-      )}
     </div>
   );
 }

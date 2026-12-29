@@ -161,7 +161,7 @@ export function PageMasthead({
         </p>
       )}
       {actions && (
-        <div className="rise-in mt-7 flex flex-wrap gap-3" style={{ animationDelay: `${actionsDelay}ms` }}>
+        <div className="cta-row rise-in mt-7 gap-3" style={{ animationDelay: `${actionsDelay}ms` }}>
           {actions}
         </div>
       )}
@@ -198,8 +198,26 @@ export function PageMasthead({
 export function IllustratedHero({ scene, children }: { scene: HeroScene; children: React.ReactNode }) {
   return (
     <div className="mt-8 grid items-center gap-8 md:grid-cols-[1.04fr_1fr] lg:gap-11">
-      <div className="min-w-0">{children}</div>
+      <div className="@container/cta min-w-0">{children}</div>
       <HeroIllustration scene={scene} />
+    </div>
+  );
+}
+
+/** Keep the alternative action with its primary buttons as the layout wraps. */
+export function ActionGroup({ children, note, className }: {
+  children: React.ReactNode;
+  note?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("min-w-0", className)}>
+      <div className="cta-row gap-3">{children}</div>
+      {note && (
+        <p className="mt-3 text-sm text-muted [&_a]:font-semibold [&_a]:text-text [&_a]:underline [&_a]:decoration-line-strong [&_a]:underline-offset-4 [&_a:hover]:decoration-accent">
+          {note}
+        </p>
+      )}
     </div>
   );
 }
@@ -238,44 +256,36 @@ export function ClosingBand({
   id = "closing",
   title,
   actions,
+  note,
   measure = "max-w-[24ch]",
 }: {
   id?: string;
   title: React.ReactNode;
   actions: React.ReactNode;
+  note?: React.ReactNode;
   /** The heading's own cap in ch. Two pages set a longer one because their heading is a question. */
   measure?: string;
 }) {
   return (
     <section
       aria-labelledby={id}
-      className="closing-band relative isolate mt-20 overflow-hidden rounded-[14px] border border-line bg-surface p-8 shadow-card md:mt-28 md:p-12"
+      className="closing-band relative isolate mt-20 overflow-hidden rounded-[14px] border border-line bg-surface p-5 shadow-card sm:p-8 md:mt-28 md:p-12"
     >
       {/* The beams. `-z-10` inside the section's own `isolate`, so they paint above `bg-surface` and
           below every child in flow, and `overflow-hidden` is what makes the 14px radius clip them.
           Decoration: `aria-hidden`, no pointer events. This replaced a CSS line grid (Task 42) on
           the owner's instruction; everything about how the artwork is built lives on the component. */}
       <ClosingBeams />
-      {/* A 7/5 grid, not a flex row with `justify-between`. The flex version let the heading set the
-          gap, so a 24ch question and a 28ch one put the buttons in two different places and the
-          band looked slightly different on every template. On a grid the actions sit on one column
-          edge on all 99 routes, which is the whole point of there being one component. */}
-      <div className="reveal grid gap-8 md:grid-cols-12 md:items-center md:gap-12">
-        <div className={cn("md:col-span-6", measure)}>
-          {/* Sized by the column rather than given a width of its own, so the rule it runs out to
-              is exactly the measure the heading wraps at. */}
+      <div className="reveal-self grid gap-5 md:grid-cols-2 md:items-center md:gap-12">
+        <div className={measure}>
           <span aria-hidden className="closing-tick" />
           <SectionHeading id={id} className={cn(h2, "mt-5")}>
             {title}
           </SectionHeading>
         </div>
-        {/* Six columns, not five. At 1440 the panel's inner width is about 1008px, so a five-column
-            track is ~395px and the widest pair the site has (BOOK at ~150px beside CHAT at ~243px,
-            plus the gap) needs ~405: the buttons wrapped into a stack on every page. Six gives ~480
-            and the pair sits on one line at every intent. Never `flex-nowrap`: the labels do not
-            wrap and clip their overflow, so at 768 (a ~287px track) nowrap cut CHAT to "alk to an
-            engineer". Wrapping stacks the pair only where it cannot fit. */}
-        <div className="flex flex-wrap gap-3 md:col-span-6 md:justify-end">{actions}</div>
+        <ActionGroup note={note} className="@container/cta md:text-right md:[&>.cta-row]:justify-end">
+          {actions}
+        </ActionGroup>
       </div>
     </section>
   );
@@ -404,9 +414,14 @@ export function Promises({ className }: { className?: string }) {
  * `animate={false}` and tags the list above instead. `ServiceTemplate` and every other caller pass
  * nothing and render exactly as before.
  */
-export function TickList({ items, cols = 1, animate = true }: { items: readonly string[]; cols?: 1 | 2; animate?: boolean }) {
+export function TickList({ items, cols = 1, animate = true, className }: {
+  items: readonly string[];
+  cols?: 1 | 2;
+  animate?: boolean;
+  className?: string;
+}) {
   return (
-    <ul className={cn(animate && "reveal", "grid gap-3", cols === 2 && "sm:grid-cols-2 sm:gap-x-8")}>
+    <ul className={cn(animate && "reveal", "grid gap-3", cols === 2 && "sm:grid-cols-2 sm:gap-x-8", className)}>
       {items.map((x) => (
         <li key={x} className="flex gap-3">
           <CheckIcon weight="duotone" className="mt-1 size-5 shrink-0 text-accent-text" aria-hidden />

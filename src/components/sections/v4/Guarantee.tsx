@@ -34,10 +34,7 @@ export function Guarantee() {
         </p>
       )}
 
-      {/* The copy used to hug the left for 600px under a heading that ran the full width, leaving the
-          right half of the section empty. Reading matter left, the way in right, on one line from md
-          up, so the block sits under the heading rather than beside a void. */}
-      <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+      <div className="mt-6 flex flex-col items-start gap-3 md:flex-row md:items-center md:gap-8">
         <p className="max-w-[52ch] text-lg">
           Every fix carries a {g.days}-day guarantee. {g.summary}
         </p>

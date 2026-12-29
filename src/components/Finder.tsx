@@ -96,16 +96,16 @@ export function Finder({ index, labels, location }: { index: MatchCandidate[]; l
                       location={location}
                       service={r.serviceSlug}
                       guide={r.guideSlug}
-                      className="btn-secondary shrink-0 !px-4 !text-sm"
+                      className="btn-secondary shrink-0 !px-4 !text-sm max-sm:w-full"
                     />
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <div className="rounded-[14px] border border-line bg-bg p-5 shadow-card">
+            <div className="@container/finder rounded-[14px] border border-line bg-bg p-5 shadow-card max-[360px]:px-2.5">
               <p className="text-[0.9375rem]">No guide matches that wording yet.</p>
-              <p className="mt-4 flex flex-wrap items-center gap-2">
+              <p className="cta-row mt-4 items-center gap-2 @max-[27rem]/finder:[&>*]:w-full">
                 <ChatButton location={`${location}:no-match`} className="btn-primary" />
                 <CheckLink location={`${location}:no-match`} className="btn-secondary" />
               </p>

@@ -140,7 +140,7 @@ export function TileGrid({ tiles, categories }: { tiles: Tile[]; categories: str
       {/* A toggle rather than a one-way reveal: a button that deletes itself on click drops keyboard
           focus to the body, and 52 tiles is a long way to scroll back from with no way to close. */}
       {showToggle && (
-        <div className="mt-8 flex justify-center">
+        <div className="mt-4 flex justify-center">
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}

@@ -112,7 +112,7 @@ export function ProblemTiles() {
       <TileGrid tiles={ordered} categories={categories} />
 
       {/* Home redesign row 7: a box in the page, not a popup, for whoever cannot find their tile. */}
-      <div className="mt-4 grid gap-5 rounded-[14px] border border-line-strong bg-accent-tint p-6 shadow-card min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] min-[900px]:items-center min-[900px]:px-8 min-[900px]:py-7">
+      <div className="mt-8 grid gap-5 rounded-[14px] border border-line-strong bg-accent-tint p-6 shadow-card min-[900px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] min-[900px]:items-center min-[900px]:px-8 min-[900px]:py-7">
         <div>
           <h3 className="font-display text-[26px] leading-[1.1] font-extrabold tracking-[-0.03em]">Not sure what&apos;s wrong?</h3>
           <p className="mt-2 text-muted">Tell us what you see. We&apos;ll check it and reply within <Ph text={brand.contact.checkReply} />.</p>

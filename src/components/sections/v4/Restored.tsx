@@ -13,12 +13,15 @@ const shot = (src: string, alt: string) => (
 
 /**
  * The working site, until `npm run capture` writes the real one (docs/image-todo.md). The approved
- * mockup's stand-in: a plain shop page in the site's own light and dark tokens, `aria-hidden` and with
- * an empty alt story, because it is not a screen of anyone's site. A logged exception to contract rule 5
+ * mockup's stand-in is labelled as an example. A logged exception to contract rule 5
  * (no div-built screenshots) that ends the day `public/screens/restored.png` exists.
  */
 const StandIn = () => (
-  <div aria-hidden className="grid size-full grid-rows-[auto_1fr_auto] bg-text text-[13px] leading-snug text-bg">
+  <div
+    role="img"
+    aria-label="Example of a restored shop homepage showing new stock and a Shop now button."
+    className="grid size-full grid-rows-[auto_1fr_auto] bg-text text-[13px] leading-snug text-bg"
+  >
     <div className="flex items-center justify-between px-[5%] pt-[4%] pb-[2%]">
       <b className="text-[clamp(12px,1.6vw,16px)]">yourshop.com</b>
       <span className="flex gap-4 text-[clamp(10px,1.2vw,13px)] whitespace-nowrap opacity-70">
@@ -47,7 +50,7 @@ export function Restored() {
   return (
     <section aria-labelledby="same-site" className="reveal mx-auto max-w-page px-4 py-12 md:px-6 md:py-16">
       <div className="grid items-center gap-7 min-[960px]:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] min-[960px]:gap-12">
-        <div>
+        <div className="@container/cta">
           <SectionHeading
             id="same-site"
             className="font-display text-[1.875rem] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance [font-variation-settings:'opsz'_30] sm:text-5xl sm:[font-variation-settings:'opsz'_48]"
@@ -55,7 +58,7 @@ export function Restored() {
             Same site. Working again.
           </SectionHeading>
           <p className="mt-3 max-w-[60ch] text-muted">Fixed, not rebuilt. Your theme, your content and your address stay as they were.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="cta-row mt-6 gap-3">
             <BookLink location="home:restored" className="btn-primary" />
             <ChatButton location="home:restored" className="btn-secondary" />
           </div>
@@ -64,6 +67,8 @@ export function Restored() {
         <div>
           <BeforeAfter
             label="Compare the broken site with the fixed site"
+            beforeLabel="Before: critical error"
+            afterLabel="After: same site, working"
             before={shot(BROKEN, 'A WordPress site showing "There has been a critical error on this website."')}
             after={hasScreen(RESTORED) ? shot(RESTORED, "The same WordPress site loading normally again") : <StandIn />}
           />

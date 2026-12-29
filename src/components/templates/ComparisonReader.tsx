@@ -27,7 +27,7 @@ export function ComparisonReader({ a, b, children }: { a: string; b: string; chi
         ))}
       </div>
       <div ref={region} tabIndex={0} role="region" aria-label={`${a} compared with ${b}`}
-        className="overflow-x-auto rounded-[14px] border border-line bg-surface shadow-card">
+        className="overflow-x-auto overscroll-x-contain rounded-[14px] border border-line bg-surface shadow-card">
         {children}
       </div>
     </div>

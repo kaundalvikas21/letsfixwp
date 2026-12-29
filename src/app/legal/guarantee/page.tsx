@@ -81,7 +81,7 @@ export default function Guarantee() {
             another legal document: BOOK and CHAT both work with no email and no chat provider set. */}
         <section
           aria-labelledby="ask"
-          className={cn(card, "rise-in lg:col-span-5 lg:sticky lg:top-24 lg:self-start")}
+          className={cn(card, "@container/cta rise-in lg:col-span-5 lg:sticky lg:top-24 lg:self-start")}
           style={{ animationDelay: "140ms" }}
         >
           <SectionHeading id="ask" className="font-display text-lg font-bold [font-variation-settings:'opsz'_18]">
@@ -90,7 +90,7 @@ export default function Guarantee() {
           <p className="mt-2 text-sm text-muted">
             The full terms are not published yet. If you need to know where you stand before you book, ask an engineer.
           </p>
-          <div className="mt-5 flex flex-wrap gap-3">
+          <div className="cta-row mt-5 gap-3">
             <BookLink location="guarantee" className="btn-primary" />
             <ChatButton location="guarantee" className="btn-secondary" />
           </div>

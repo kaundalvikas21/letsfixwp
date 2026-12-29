@@ -218,10 +218,8 @@ export default function GuidesIndex() {
             <ChatButton location="guides-index" className="btn-secondary" />
           </>
         }
+        note={<>Nothing down right now? <CheckLink location="guides-index" icon={null} /></>}
       />
-      <p className="mt-5 text-sm text-muted">
-        Nothing down right now? <CheckLink location="guides-index" icon={null} />
-      </p>
     </div>
   );
 }

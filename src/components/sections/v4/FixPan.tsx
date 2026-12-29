@@ -54,6 +54,15 @@ const ALL_STEPS = [
 const STEPS = ALL_STEPS.filter((s) => s.claim !== false);
 const COUNT = ["zero", "one", "two", "three", "four", "five"][STEPS.length] ?? String(STEPS.length);
 
+function RepairBooking() {
+  return (
+    <div className="mt-5 flex flex-col items-start gap-x-4 gap-y-2 text-[15px] text-muted sm:flex-row sm:items-center min-[900px]:mt-6">
+      <BookLink location="home:fix-pan" className="btn-primary shrink-0" />
+      {fixedPrice && <span>You see the price before step 1 starts.</span>}
+    </div>
+  );
+}
+
 /**
  * Funnel stage two, the fix (home redesign row 6), built to the approved mockup. Under 900px a numbered
  * list going down with a rule joining the numbers; from 900px the stacking cards. Numbering is a logged
@@ -92,6 +101,7 @@ export function FixPan() {
                   <ArrowRightIcon weight="bold" className="mt-1 size-4 shrink-0 text-accent-text" aria-hidden />
                   {s.get}
                 </p>
+                {last && <RepairBooking />}
               </div>
             </li>
           );
@@ -115,6 +125,7 @@ export function FixPan() {
                   <ArrowRightIcon weight="bold" className="mt-0.5 size-[18px] shrink-0 text-accent-text" aria-hidden />
                   <span>{s.get}</span>
                 </p>
+                {i === STEPS.length - 1 && <RepairBooking />}
               </div>
               <div aria-hidden className="overflow-clip rounded-[14px] border border-line bg-bg px-[18px] py-4 font-mono text-[13px] leading-[1.75] text-muted">
                 <div className="truncate whitespace-pre font-medium text-text">{s.log.head}</div>
@@ -129,11 +140,6 @@ export function FixPan() {
           </div>
         ))}
       </StackCards>
-
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] text-muted">
-        <BookLink location="home:fix-pan" className="btn-primary" />
-        {fixedPrice && <span>You see the price before step 1 starts.</span>}
-      </div>
     </section>
   );
 }

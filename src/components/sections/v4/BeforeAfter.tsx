@@ -1,63 +1,72 @@
 "use client";
 
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react/ssr";
-import { useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
+import { attachComparison } from "./compareMotion";
+import styles from "./BeforeAfter.module.css";
 
-/**
- * The same screen, broken and fixed, with the visitor doing the reveal (home redesign row 8, built to
- * the approved mockup: a bare 16:10 frame, an ember divider and a 44px ember handle).
- *
- * The control is a real range input stretched over the frame at zero opacity, so pointer drag, touch
- * drag and arrow keys all come from the platform and the thumb is a genuine focus target, shown as an
- * outline on the frame. `touch-pan-y` keeps a vertical swipe scrolling the page.
- */
-export function BeforeAfter({ before, after, label }: { before: ReactNode; after: ReactNode; label: string }) {
-  const [pos, setPos] = useState(50);
-  const [sweep, setSweep] = useState(false);
+type Props = {
+  before: ReactNode;
+  after: ReactNode;
+  label: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+};
+
+export function BeforeAfter({ before, after, label, beforeLabel = "Before", afterLabel = "After" }: Props) {
+  const figure = useRef<HTMLElement>(null);
+  const id = useId();
+  useEffect(() => attachComparison(figure.current!), []);
 
   return (
-    <figure>
-      <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] border border-line has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent">
-        {/* After underneath at full size; before clipped to the divider, so nothing reflows as it moves. */}
-        <div className="absolute inset-0">{after}</div>
-        <div className={`absolute inset-0 ${sweep ? "motion-safe:transition-[clip-path] motion-safe:duration-200 motion-safe:ease-[var(--motion-ease)]" : ""}`} style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-          {before}
+    <figure ref={figure}>
+      <div className={styles.frame}>
+        {/* Keep both noninteractive views available to screen readers as the clip moves. */}
+        <div id={`${id}-before`} className={styles.layer} style={{ clipPath: `url(#${id}-left)` }}>
+          <div className={styles.layer} data-view="before">{before}</div>
         </div>
-
-        <div aria-hidden className={`pointer-events-none absolute inset-0 ${sweep ? "motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-[var(--motion-ease)]" : ""}`} style={{ transform: `translateX(${pos}%)` }}>
-          <span className="absolute inset-y-0 -left-px w-[2px] bg-accent" />
-          <span className="absolute top-1/2 left-0 grid size-11 -translate-x-1/2 -translate-y-1/2 grid-flow-col place-items-center rounded-[14px] bg-accent text-on-accent">
-            <CaretLeftIcon weight="bold" className="size-4" />
-            <CaretRightIcon weight="bold" className="-ml-1 size-4" />
-          </span>
+        <div id={`${id}-after`} className={styles.layer} style={{ clipPath: `url(#${id}-right)` }}>
+          <div className={styles.layer} data-view="after">{after}</div>
         </div>
-
+        <svg aria-hidden className={styles.overlay} viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <clipPath id={`${id}-left`} clipPathUnits="objectBoundingBox">
+              <path transform="scale(.01)" d="M50 0 V100 H0 V0 Z" />
+            </clipPath>
+            <clipPath id={`${id}-right`} clipPathUnits="objectBoundingBox">
+              <path transform="scale(.01)" d="M50 0 V100 H100 V0 Z" />
+            </clipPath>
+            {/* Horizontal motion smear with red and cyan samples on opposite sides. */}
+            <filter id={`${id}-split`} colorInterpolationFilters="sRGB">
+              <feGaussianBlur stdDeviation="0 0" edgeMode="duplicate" result="smear" />
+              <feOffset in="smear" dx="0" />
+              <feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+              <feOffset in="smear" dx="0" />
+              <feColorMatrix values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+              <feBlend in2="red" mode="screen" />
+            </filter>
+          </defs>
+          <path data-divider d="M50 0 V100" fill="none" stroke="var(--accent)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <div aria-hidden className={styles.overlay} data-dots>
+          {Array.from({ length: 36 }, (_, i) => <i key={i} />)}
+        </div>
+        <span data-handle aria-hidden className={styles.handle}>
+          <CaretLeftIcon weight="bold" className="size-4" />
+          <CaretRightIcon weight="bold" className="size-4" />
+        </span>
         <input
-          type="range"
-          min={0}
-          max={100}
-          value={pos}
-          onChange={(e) => {
-            setSweep(false);
-            setPos(Number(e.target.value));
-          }}
+          type="range" min={0} max={100} step="any" defaultValue={50}
           aria-label={label}
-          aria-valuetext={`${pos} percent broken`}
-          className="absolute inset-0 size-full cursor-ew-resize touch-pan-y appearance-none bg-transparent opacity-0"
+          aria-describedby={`${id}-before ${id}-after`}
+          aria-valuetext={`${beforeLabel} 50%, ${afterLabel} 50%`}
+          className={styles.range}
         />
       </div>
       <figcaption className="mt-2 flex justify-between gap-3 text-sm">
-        {[{ value: 100, caption: "Before: critical error" }, { value: 0, caption: "After: same site, working" }].map(({ value, caption }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={pos === value}
-            className="min-h-11 cursor-pointer text-muted underline decoration-line-strong underline-offset-4 hover:text-text aria-pressed:text-accent-text"
-            onClick={(event) => {
-              setSweep(event.detail > 0);
-              setPos(value);
-            }}
-          >
+        {[beforeLabel, afterLabel].map((caption, index) => (
+          <button key={index} type="button" aria-pressed={false}
+            className="min-h-11 cursor-pointer text-left text-muted underline decoration-line-strong underline-offset-4 hover:text-text aria-pressed:text-accent-text last:text-right">
             {caption}
           </button>
         ))}

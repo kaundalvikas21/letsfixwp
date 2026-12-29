@@ -13,12 +13,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
  * behaves and wrong about how it reads. An affordance nobody can see is not an affordance, so the dots
  * and the arrows are here, and rule 9 is now satisfied literally rather than argued around.
  *
- * **Two classes carry the touch behaviour and are worth naming.** `overscroll-x-contain` stops a swipe
- * that reaches the last card from continuing into the page behind it, which on iOS Safari and Chrome
- * for Android is the gesture that triggers back-navigation; without it a flick past the fourth client
- * can leave the site. `touch-pan-x` tells the compositor this box takes horizontal drags, so a swipe
- * is handled without waiting to see whether a listener will cancel it, and a vertical drag still
- * scrolls the page rather than fighting the rail. Both are dropped at `md`, where there is no rail.
+ * Keep native touch handling so vertical swipes over a portrait card scroll the page.
+ * The rail snaps horizontally and contains overscroll only on that axis.
  *
  * **Still nothing moves on its own.** There is no autoplay and no timer, so rule 9's pause and its
  * stops on hover, focus and reduced motion are vacuous rather than missing. The only motion is the
@@ -91,15 +87,15 @@ export function ClipRail({
     return () => io.disconnect();
   }, [count]);
 
-  // `block: "nearest"` is load-bearing: without it, paging a horizontal rail also scrolls the page
-  // vertically to centre the card it just moved to. No `behavior` argument, so the scroller's computed
-  // `scroll-behavior` decides, which is what makes the reduced-motion handling one CSS class.
+  // Scroll only the rail. Bringing a tall slide into view can also move the page
+  // and push the controls off screen. CSS handles reduced motion.
   const go = useCallback(
     (i: number) => {
       const el = rail.current;
       if (!el) return;
       const target = Math.min(count - 1, Math.max(0, i));
-      (el.children[target] as HTMLElement | undefined)?.scrollIntoView({ block: "nearest", inline: "start" });
+      const slide = el.children[target];
+      if (slide) el.scrollBy({ left: slide.getBoundingClientRect().left - el.getBoundingClientRect().left });
     },
     [count],
   );
@@ -146,7 +142,7 @@ export function ClipRail({
         // focus stop on it would be a tab that goes nowhere.
         tabIndex={railed ? 0 : undefined}
         aria-label={railed ? label : undefined}
-        className="reveal-self -my-2 flex touch-pan-x snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth py-2 motion-reduce:scroll-auto [scrollbar-width:none] md:my-0 md:grid md:touch-auto md:grid-cols-4 md:gap-6 md:overflow-visible md:py-0 [&::-webkit-scrollbar]:hidden"
+        className="reveal-self -my-2 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth py-2 motion-reduce:scroll-auto [scrollbar-width:none] md:my-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:py-0 [&::-webkit-scrollbar]:hidden"
       >
         {children.map((card, i) => (
           <li

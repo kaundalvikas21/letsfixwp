@@ -279,7 +279,7 @@ export function BookingFlow({
         </p>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-3">
+      <div className="cta-row mt-6 items-center gap-3">
         {index > 0 && (
           <button type="button" onClick={() => dispatch({ t: "goto", index: index - 1 })} className="btn-secondary">
             <ArrowLeftIcon weight="duotone" className="size-4" aria-hidden />

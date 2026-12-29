@@ -38,7 +38,7 @@ export default function About() {
           <p className={styles.intro}>
             We’re the engineers who get your WordPress site back online, fix what went wrong and keep it running.
           </p>
-          <div className={styles.buttons}>
+          <div className={cn("cta-row", styles.buttons)}>
             <BookLink location="about:hero" className="btn-primary" />
             <ChatButton location="about:hero" className="btn-secondary" />
           </div>

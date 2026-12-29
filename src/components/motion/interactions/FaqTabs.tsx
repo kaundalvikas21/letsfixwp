@@ -73,7 +73,7 @@ export function FaqTabs({ groups }: { groups: FaqGroup[] }) {
         >
           <Tabs.List
             aria-label="Question categories"
-            className="relative isolate flex gap-1 overflow-x-auto rounded-[14px] border border-line bg-surface p-1 [scrollbar-width:none] md:flex-col md:gap-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0"
+            className="relative isolate flex gap-1 overflow-x-auto overscroll-x-contain rounded-[14px] border border-line bg-surface p-1 [scrollbar-width:none] md:flex-col md:gap-0 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0"
           >
             {/* The sliding pill, rail only: it is placed by row index, which holds for equal rows. In the
                 phone row the active tab carries its own fill instead, so any number of tabs of any

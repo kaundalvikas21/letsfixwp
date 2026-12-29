@@ -91,13 +91,9 @@ export function Hero() {
               <TitleLine delay={160}>Back online <span className="text-accent-text">today.</span></TitleLine>
             </h1>
             <p className="mt-6 max-w-[42ch] text-lg text-muted">{SUBTEXT}</p>
-            {/* Stacked and full width on a phone, a row from sm up. Two content-width buttons on
-                separate lines read as a ragged edge, and the primary is the page's whole job here,
-                so it gets the column. `w-full` is safe on both utilities: each is an inline-flex
-                box that already centres its own label and chip. */}
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <BookLink location="home:hero" className="btn-primary w-full sm:w-auto" />
-              <ChatButton location="home:hero" className="btn-secondary w-full sm:w-auto" />
+            <div className="cta-row mt-7 gap-3">
+              <BookLink location="home:hero" className="btn-primary" />
+              <ChatButton location="home:hero" className="btn-secondary" />
             </div>
             {PROOF.length > 0 && (
               <p className="mt-4 flex flex-wrap gap-x-2.5 gap-y-1 text-[15px]">

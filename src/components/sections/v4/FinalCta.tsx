@@ -38,7 +38,7 @@ export function FinalCta() {
             </span>
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="cta-row gap-3">
           <BookLink location="home:final" className="btn-primary" />
           <ChatButton location="home:final" className="btn-secondary" />
         </div>

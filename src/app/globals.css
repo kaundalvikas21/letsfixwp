@@ -194,6 +194,19 @@
   }
 }
 
+/* Paired actions fill the whole row on phones and in narrow split layouts. */
+@utility cta-row {
+  display: flex;
+  flex-wrap: wrap;
+
+  @media (width < 40rem) {
+    & > * { width: 100%; }
+  }
+  @container cta (width < 25rem) {
+    & > * { width: 100%; }
+  }
+}
+
 @utility btn-primary {
   @apply btn-fill;
   display: inline-flex;
