@@ -21,8 +21,9 @@ const WIDE = "(min-width: 900px)";
  */
 export function StackCards({ label, children }: { label: string; children: ReactNode }) {
   const items = Children.toArray(children);
+  const cardCount = items.length;
   const cards = useRef<(HTMLLIElement | null)[]>([]);
-  const scales = useMemo(() => items.map(() => motionValue(1)), [items.length]);
+  const scales = useMemo(() => Array.from({ length: cardCount }, () => motionValue(1)), [cardCount]);
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
 
@@ -58,7 +59,7 @@ export function StackCards({ label, children }: { label: string; children: React
             style={{ scale: scales[i], ["--i" as string]: i }}
             className={`sticky top-[calc(var(--header-h)+1.25rem+var(--i)*52px)] mt-[18vh] grid h-[340px] origin-top grid-rows-[52px_minmax(0,1fr)] rounded-[14px] border px-7 pb-7 shadow-[var(--shadow-card),0_-12px_28px_rgb(0_0_0/0.4)] first:mt-0 [@media(max-height:740px)]:top-[calc(var(--header-h)+0.75rem+var(--i)*44px)] [@media(max-height:740px)]:h-[300px] [@media(max-height:740px)]:grid-rows-[44px_minmax(0,1fr)] ${
               i % 2 ? "bg-surface-2" : "bg-surface"
-            } ${i === items.length - 1 ? "border-accent" : "border-line-strong"}`}
+            } ${i === cardCount - 1 ? "border-accent" : "border-line-strong"}`}
           >
             {child}
           </m.li>

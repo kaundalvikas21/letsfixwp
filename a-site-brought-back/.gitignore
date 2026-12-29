@@ -1,0 +1,11 @@
+.hyperframes/
+.check.json
+node_modules/
+renders/
+.thumbnails/
+.waveform-cache/
+assets/line*.wav
+assets/fonts/
+assets/gsap.min.js
+AGENTS.md
+CLAUDE.md

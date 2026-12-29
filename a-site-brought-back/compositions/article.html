@@ -1,0 +1,36 @@
+<template>
+  <style>
+@font-face{font-family:Display;src:url('assets/fonts/display.woff2');font-weight:200 800}
+@font-face{font-family:BodyFace;src:url('assets/fonts/body.woff2');font-weight:100 900}
+@font-face{font-family:Mono;src:url('assets/fonts/mono.woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--ground);color:var(--ink);font:550 40px BodyFace,sans-serif}
+*{margin:0;box-sizing:border-box}
+.copy{position:absolute;left:160px;top:335px;width:494px}
+.eyebrow{font:550 28px/1.3 Mono;letter-spacing:2px;color:#bcbcc6;margin-bottom:27px;display:flex;align-items:center;gap:17px}
+.eyebrow:before{content:"";width:41px;height:4px;background:var(--ember)}
+h1,h2{font:800 107px/.975 Display;letter-spacing:-.049em;font-variation-settings:'opsz' 72}
+h1 span{display:inline-block}h2{font-size:99px}
+em{color:var(--ember);font-style:normal}
+.paper{position:absolute;left:679px;top:207px;width:780px;height:570px;border-radius:24px;overflow:hidden;background:#fbfbfb;box-shadow:0 22px 52px #0006}
+img,video{display:block;max-width:none}
+.first img{margin-top:-57px}.problem img{margin-top:92px}.marker{position:absolute;top:195px;left:19px;width:186px;height:5px;background:var(--ember);border-radius:6px}
+  </style>
+  <div id="root" data-composition-id="article" data-width="1600" data-height="1000">
+    <div class="open-copy copy"><p class="eyebrow">WORDPRESS TEST SITE</p><h1><span>Where’s</span><br><span>the <em>article?</em></span></h1></div>
+<div class="paper first" data-layout-allow-overflow><img src="assets/article.png" width="780" alt=""></div>
+<div class="bad copy"><p class="eyebrow">BEFORE</p><h1>A fatal<br><em>error.</em></h1></div>
+<div class="paper problem" data-layout-allow-overflow><img src="assets/error.png" width="2470" alt=""><i class="marker"></i></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true,defaults:{ease:"power3.out"}});
+    tl.from(".first",{y:58,scale:.95,rotation:2,duration:.82},0)
+.from(".open-copy span",{y:48,opacity:0,stagger:.095,duration:.63},.03)
+.to(".first img",{y:-73,duration:2.64,ease:"sine.inOut"},.48)
+.to(".open-copy",{y:-43,opacity:0,duration:.27,ease:"power2.in"},3.18)
+.from(".problem",{clipPath:"inset(0% 100% 0% 0%)",duration:.59,ease:"power3.inOut"},3.22)
+.from(".bad",{y:42,opacity:0,duration:.52},3.51)
+.from(".marker",{scaleX:0,transformOrigin:"left",duration:.46},4.23)
+.to(".problem img,.marker",{x:0,duration:1.29,ease:"sine.inOut"},4.95);
+    window.__timelines["article"]=tl;
+  </script>
+</template>

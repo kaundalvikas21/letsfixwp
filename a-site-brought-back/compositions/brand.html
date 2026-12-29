@@ -1,0 +1,33 @@
+<template>
+  <style>
+@font-face{font-family:Display;src:url('assets/fonts/display.woff2');font-weight:200 800}
+@font-face{font-family:BodyFace;src:url('assets/fonts/body.woff2');font-weight:100 900}
+@font-face{font-family:Mono;src:url('assets/fonts/mono.woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--ground);color:var(--ink);font:550 40px BodyFace,sans-serif}
+*{margin:0;box-sizing:border-box}
+.copy{position:absolute;left:160px;top:335px;width:494px}
+.eyebrow{font:550 28px/1.3 Mono;letter-spacing:2px;color:#bcbcc6;margin-bottom:27px;display:flex;align-items:center;gap:17px}
+.eyebrow:before{content:"";width:41px;height:4px;background:var(--ember)}
+h1,h2{font:800 107px/.975 Display;letter-spacing:-.049em;font-variation-settings:'opsz' 72}
+h1 span{display:inline-block}h2{font-size:99px}
+em{color:var(--ember);font-style:normal}
+.paper{position:absolute;left:679px;top:207px;width:780px;height:570px;border-radius:24px;overflow:hidden;background:#fbfbfb;box-shadow:0 22px 52px #0006}
+img,video{display:block;max-width:none}
+#root{background:transparent}.identity{position:absolute;left:159px;top:83px;font:800 45px/1 Display;letter-spacing:-.04em}.identity span{position:relative;display:inline-block;width:0}.identity svg{position:absolute;width:.24em;bottom:.575em;left:-.0025em;fill:var(--ember)}.meta{position:absolute;right:150px;top:97px;font:500 26px Mono;letter-spacing:1.9px;color:#bbbbc2}.meta b{color:var(--ember)}.rail{position:absolute;left:160px;right:145px;top:157px;height:3px;background:#34343b}.played{height:100%;background:var(--ember)}
+  .curtain{position:absolute;inset:160px 0 0;overflow:hidden;pointer-events:none}.leaf{position:absolute;inset:0;background:linear-gradient(98deg,#0c0c0e 10%,#1c1c21 80%);border-right:12px solid var(--ember)}.page{top:100%}.scan{left:-100%;right:100%}</style>
+  <div id="root" data-composition-id="brand" data-width="1600" data-height="1000">
+    <div class="curtain" data-layout-allow-overflow><div class="leaf scan"></div><div class="leaf page" style="inset:100% 0 -100%;border-right:0;border-top:10px solid var(--ember)"></div></div><div class="identity">LetsF<span><svg viewBox="0 0 24 30"><path d="M12 1C12 1 21 13.2 21 21A9 9 0 1 1 3 21C3 13.2 12 1 12 1Z"/></svg></span>ıxWP</div>
+<div class="meta">WORDPRESS <b>/</b> DEMO</div><div class="rail"><div class="played"></div></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true,defaults:{ease:"power3.out"}});
+    tl.from(".played",{duration:28,scaleX:0,transformOrigin:"left",ease:"none"},0);
+    for (const t of [6.3,16.8]) {
+      tl.fromTo(".scan",{x:0},{x:1600,duration:.34,ease:"power2.in",immediateRender:false},t-.34)
+        .to(".scan",{x:3200,duration:.48,ease:"power3.out"},t);
+    }
+    tl.to(".page",{y:-840,duration:.36,ease:"power2.in"},12.44)
+      .to(".page",{y:-1680,duration:.48,ease:"power3.out"},12.8);
+    window.__timelines["brand"]=tl;
+  </script>
+</template>

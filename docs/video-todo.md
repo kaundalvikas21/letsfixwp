@@ -95,7 +95,7 @@ are the same person, and the attribution on the card comes from the quote.
 | `client-story-11` | A redesign: what they wanted to keep, and whether the pages they already ranked for survived. | `/case-studies/` |
 | `client-story-12` | An agency handing WordPress support over: what they stopped doing, and what their own clients noticed. | `/case-studies/` |
 | `how-a-rescue-runs` | **Done.** A 56-second illustrated example of a WooCommerce checkout repair, with a test order and handover. Editable source in `watch-a-rescue/`. | `/about/` |
-| `a-site-brought-back` | A WordPress site going from a fatal error back to loading normally. Our own work, no client needed. | `/case-studies/` |
+| `a-site-brought-back` | **Done.** A local WordPress demo, from a fatal error in a reading-time plugin to the restored article and its reading time. | `/case-studies/` |
 | `what-a-fix-looks-like` | **Done.** The brand film, *Back Online Today*: a broken site, the team, a fixed price, a login the client creates, a full backup, the fix, access removed, back online. 3D voxel figures drawn in code, not recorded. 16:9 in the home page's film section. | `/` |
 
 **Twelve client slots, and the pages do not all show twelve.** `/case-studies/` is the library and
@@ -103,8 +103,9 @@ shows every clip that exists, four across on a desktop and two across on a phone
 pages tease: the first four only, then a link here. So clips 1 to 4 carry the most weight and are worth
 filming first; 5 to 12 fill the library out.
 
-The About film follows a fictional shopkeeper. Keep its illustrated-example label. The
-`a-site-brought-back` slot still needs a real recording.
+The About film follows a fictional shopkeeper. Keep its illustrated-example label.
+The case-studies film uses a disposable WordPress Playground. Keep the test-site disclosure.
+The HyperFrames source and shot list live in `a-site-brought-back/`.
 
 **Home page film.** `what-a-fix-looks-like` is on the home page: *Back Online Today*, 45 seconds,
 English voice-over with burned-in subtitles and a WebVTT track, poster composed for the play button.

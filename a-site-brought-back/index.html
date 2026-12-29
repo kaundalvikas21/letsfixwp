@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"ground","label":"Backdrop","type":"color","default":"#0c0c0e"},{"id":"ink","label":"Text","type":"color","default":"#f1f0ee"},{"id":"ember","label":"Accent","type":"color","default":"#ff5a36"}]'>
+<head>
+<meta charset="utf-8">
+<title>A site brought back • LetsFixWP</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+:root{--ground:#0c0c0e;--ink:#f1f0ee;--ember:#ff5a36}
+html,body,#root{position:relative;margin:0;width:1600px;height:1000px;background:var(--ground);overflow:hidden}
+.scene{position:absolute;inset:0}
+#brand{z-index:10;pointer-events:none}
+</style></head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28" data-fps="30" data-width="1600" data-height="1000">
+  <div id="article" class="clip scene" data-composition-id="article" data-composition-src="compositions/article.html" data-start="0" data-duration="6.3" data-width="1600" data-height="1000" data-track-index="1" data-track-kind="graphics"></div>
+  <div id="trace" class="clip scene" data-composition-id="trace" data-composition-src="compositions/trace.html" data-start="6.3" data-duration="6.5" data-width="1600" data-height="1000" data-track-index="1" data-track-kind="graphics"></div>
+  <div id="fix" class="clip scene" data-composition-id="fix" data-composition-src="compositions/fix.html" data-start="12.8" data-duration="4" data-width="1600" data-height="1000" data-track-index="1" data-track-kind="graphics"></div>
+  <div id="reload" class="clip scene" data-composition-id="reload" data-composition-src="compositions/reload.html" data-start="16.8" data-duration="7" data-width="1600" data-height="1000" data-track-index="1" data-track-kind="graphics"></div>
+  <div id="proof" class="clip scene" data-composition-id="proof" data-composition-src="compositions/proof.html" data-start="23.8" data-duration="4.2" data-width="1600" data-height="1000" data-track-index="1" data-track-kind="graphics"></div>
+  <div id="brand" class="clip scene" data-composition-id="brand" data-composition-src="compositions/brand.html" data-start="0" data-duration="28" data-width="1600" data-height="1000" data-track-index="2" data-track-kind="graphics"></div>
+  <audio id="sound" class="clip" data-start="0" data-duration="28" data-track-index="4" src="assets/mix.wav"></audio>
+</div>
+<script>
+window.__timelines=window.__timelines||{};
+window.__timelines.main=gsap.timeline({paused:true});
+</script>
+</body></html>

@@ -1,0 +1,37 @@
+<template>
+  <style>
+@font-face{font-family:Display;src:url('assets/fonts/display.woff2');font-weight:200 800}
+@font-face{font-family:BodyFace;src:url('assets/fonts/body.woff2');font-weight:100 900}
+@font-face{font-family:Mono;src:url('assets/fonts/mono.woff2');font-weight:100 900}
+#root{position:absolute;inset:0;overflow:hidden;background:var(--ground);color:var(--ink);font:550 40px BodyFace,sans-serif}
+*{margin:0;box-sizing:border-box}
+.copy{position:absolute;left:160px;top:335px;width:494px}
+.eyebrow{font:550 28px/1.3 Mono;letter-spacing:2px;color:#bcbcc6;margin-bottom:27px;display:flex;align-items:center;gap:17px}
+.eyebrow:before{content:"";width:41px;height:4px;background:var(--ember)}
+h1,h2{font:800 107px/.975 Display;letter-spacing:-.049em;font-variation-settings:'opsz' 72}
+h1 span{display:inline-block}h2{font-size:99px}
+em{color:var(--ember);font-style:normal}
+.paper{position:absolute;left:679px;top:207px;width:780px;height:570px;border-radius:24px;overflow:hidden;background:#fbfbfb;box-shadow:0 22px 52px #0006}
+img,video{display:block;max-width:none}
+.clue,.missing{position:absolute;left:160px;top:233px}.strip{position:absolute;left:160px;top:473px;width:1280px;height:153px;overflow:hidden;background:white;border-radius:18px}.strip img{position:absolute;top:-28px;clip-path:inset(0 0 93.15% 0)}.wash{position:absolute;left:626px;top:47px;width:556px;height:55px;background:#ff632e63;mix-blend-mode:multiply}.path{position:absolute;top:676px;left:160px;font:500 45px Mono;color:#acacb7}.path strong{color:var(--ink);font-weight:550}.call{margin-top:78px;font:500 78px Mono;letter-spacing:-4px}.call span{color:var(--ember)}
+  </style>
+  <div id="root" data-composition-id="trace" data-width="1600" data-height="1000">
+    <div class="clue"><p class="eyebrow">THE FIRST LINE</p><h2>Which <em>plugin?</em></h2></div>
+<div class="strip" data-layout-allow-overflow><img src="assets/error.png" width="2940" alt=""><div class="wash"></div></div>
+<div class="path"><strong>reading-time.php</strong><span> / line 4</span></div>
+<div class="missing"><p class="eyebrow">THE CAUSE</p><h2>A missing <em>function.</em></h2><div class="call">reading_time_minutes<span>()</span></div></div>
+  </div>
+  <script>
+    const tl=gsap.timeline({paused:true,defaults:{ease:"power3.out"}});
+    tl.from(".clue",{y:25,opacity:0,duration:.56},0)
+.from(".strip",{y:55,opacity:0,duration:.56},.08)
+.fromTo(".strip img",{x:0},{x:-1600,duration:1.34,ease:"power3.inOut"},.43)
+.from(".wash",{scaleX:0,transformOrigin:"left",duration:.35},1.71)
+.from(".path",{opacity:0,y:22,duration:.44},1.58)
+.to(".clue,.strip,.path",{opacity:0,y:-48,duration:.32,stagger:.045,ease:"power2.in"},3.36)
+.from(".missing p,.missing h2",{opacity:0,y:40,stagger:.07,duration:.58},3.82)
+.from(".call",{clipPath:"inset(0 100% 0 0)",duration:.75,ease:"power2.inOut"},4.19)
+.from(".call span",{opacity:0,duration:.23},4.97);
+    window.__timelines["trace"]=tl;
+  </script>
+</template>

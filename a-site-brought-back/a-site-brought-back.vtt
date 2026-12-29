@@ -1,0 +1,47 @@
+WEBVTT
+
+STYLE
+::cue {
+  background-color: rgba(12, 12, 14, 0.93);
+  color: #f1f0ee;
+  font-weight: 500;
+}
+::cue(.accent) {
+  color: #ff9678;
+}
+
+00:00:00.320 --> 00:00:01.730 line:9%
+This WordPress test site
+
+00:00:01.730 --> 00:00:03.450 line:9%
+should open to an article.
+
+00:00:03.850 --> 00:00:06.040 line:9%
+Instead, we get a <c.accent>fatal error.</c>
+
+00:00:06.550 --> 00:00:07.950 line:9%
+The first line points to
+
+00:00:07.950 --> 00:00:09.650 line:9%
+the reading time plugin.
+
+00:00:10.340 --> 00:00:12.580 line:9%
+It calls a function that’s missing.
+
+00:00:13.250 --> 00:00:15.100 line:9%
+We put that function back,
+
+00:00:15.100 --> 00:00:16.920 line:9%
+then reload the same page.
+
+00:00:18.350 --> 00:00:20.050 line:9%
+There’s the article.
+
+00:00:20.620 --> 00:00:22.460 line:9%
+And just below it, look.
+
+00:00:23.430 --> 00:00:24.770 line:9%
+<c.accent>One minute to read.</c>
+
+00:00:24.770 --> 00:00:26.840 line:9%
+The plugin works again.

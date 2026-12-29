@@ -105,8 +105,16 @@ export const videos: Record<VideoId, VideoSlot> = {
     },
   },
   "a-site-brought-back": {
-    label: "A WordPress site going from a fatal error back to loading normally.",
-    clip: null,
+    label: "A WordPress test site goes from a fatal error to a working article.",
+    clip: {
+      src: "/videos/a-site-brought-back.mp4",
+      poster: "/videos/a-site-brought-back.jpg",
+      captions: "/videos/a-site-brought-back.vtt",
+      width: 1600,
+      height: 1000,
+      alt: "Watch us restore a missing plugin function on a WordPress test site and check the article’s reading time",
+      seconds: 28,
+    },
   },
   "client-story-1": {
     ratio: "9/16",
