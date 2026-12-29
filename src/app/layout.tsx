@@ -191,7 +191,7 @@ const revealScript = `(function(){
     if(dir==='right')return 'translateX('+(-px)+'px)';
     return 'translateY('+px+'px)';
   }
-  var io=new IntersectionObserver(function(es){
+  function reveal(es,io){
     for(var i=0;i<es.length;i++){
       var e=es[i],el=e.target,repeat=el.hasAttribute('data-rv-repeat'),a,j;
       if(onScreen(e)){
@@ -205,7 +205,7 @@ const revealScript = `(function(){
         if(repeat){a=el.getAnimations();for(j=0;j<a.length;j++)a[j].cancel();}
         continue;
       }
-      if(e.intersectionRatio<0.2&&e.boundingClientRect.height<innerHeight*0.8)continue;
+      if(e.intersectionRatio<io.thresholds[1]&&e.boundingClientRect.height<innerHeight*0.8)continue;
       if(!repeat)io.unobserve(el);
       if(reduce.matches)continue;
       var move=el.getAttribute('data-rv-target')==='child'?el.firstElementChild:el;
@@ -224,11 +224,22 @@ const revealScript = `(function(){
           [{opacity:0,transform:from(el)},{opacity:1,offset:clip?0.08:0.3},{opacity:1,transform:'none'}],
           {duration:+el.getAttribute('data-rv-dur')||dur,delay:+el.getAttribute('data-rv-delay')||0,easing:ease,fill:'both'}
         );
+        if(io===footerIO)move.dispatchEvent(new Event('wordmarkreveal'));
       }catch(err){root.classList.remove('reveal-js');return;}
       var hs=el.querySelectorAll(HEAD);
       for(j=0;j<hs.length;j++)if(hs[j].parentElement.closest(OWNER)===el)rise(hs[j]);
     }
-  },{threshold:[0,0.2],rootMargin:'0px 0px -15% 0px'});
+  }
+  var io=new IntersectionObserver(reveal,{threshold:[0,0.2],rootMargin:'0px 0px -15% 0px'});
+  // The last line cannot scroll past the usual 15% inset on short footers. Use the actual
+  // action-bar clearance, which changes on routes with no bar, and watch the stationary clip box.
+  var footerIO;
+  function observeWordmark(el){
+    if(footerIO)footerIO.disconnect();
+    var inset=getComputedStyle(d.body).paddingBottom;
+    footerIO=new IntersectionObserver(reveal,{threshold:[0,0.65],rootMargin:'0px 0px -'+inset+' 0px'});
+    footerIO.observe(el);
+  }
   var queued=0;
   function scan(){
     queued=0;
@@ -238,7 +249,8 @@ const revealScript = `(function(){
       if(seen.has(el))continue;
       seen.add(el);
       fresh.add(el);
-      if(!el.matches(HEAD))io.observe(el);
+      if(el.firstElementChild&&el.firstElementChild.classList.contains('brand-wordmark'))observeWordmark(el);
+      else if(!el.matches(HEAD))io.observe(el);
       else if(!el.parentElement.closest(OWNER))headings.observe(el);
     }
   }

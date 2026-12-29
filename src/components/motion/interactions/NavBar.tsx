@@ -5,7 +5,7 @@ import { ArrowUpIcon } from "@phosphor-icons/react/ssr";
 import { animate, AnimatePresence, m, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookLink, CallLink, WhatsAppLink } from "@/components/Cta";
 import { Wordmark } from "@/components/Logo";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -13,6 +13,7 @@ import { brand } from "@/config/brand";
 import { routes } from "@/config/routes";
 import { CommandPalette } from "@/components/sections/v4/CommandPalette";
 import { actionBarRevealVh, duration, easing } from "../tokens";
+import { tightenWrench } from "../wrench";
 import { MegaMenu, type MenuCategory, type MenuLink } from "./MegaMenu";
 
 /**
@@ -27,25 +28,39 @@ const Rules = ({ crossed = false }: { crossed?: boolean }) => (
   </span>
 );
 
-/** The mark, as the link home. The mark itself is `Wordmark`; this is the box around it. */
-const MarkLink = ({ onClick }: { onClick?: () => void }) => (
-  <Link
-    href={routes.home}
-    onClick={onClick}
-    className="group relative flex h-11 shrink-0 items-center font-display whitespace-nowrap text-[1.875rem] font-extrabold tracking-[-0.04em] [font-variation-settings:'opsz'_30]"
-  >
-    <Wordmark />
-    {/* The one ember on the left of the bar, and only when you reach for it. */}
-    <span
-      aria-hidden
-      className="absolute inset-x-0 bottom-1.5 h-[2px] origin-left scale-x-0 bg-accent transition-[scale] duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
-    />
-  </Link>
-);
+function MarkLink({ onClick, intro = false }: { onClick?: () => void; intro?: boolean }) {
+  const link = useRef<HTMLAnchorElement>(null);
+
+  // Start once after hydration, only for the persistent header, never when opening the menu.
+  useEffect(() => {
+    if (!intro || !link.current) return;
+    const turn = tightenWrench(link.current, "load");
+    return () => turn?.cancel();
+  }, [intro]);
+
+  return (
+    <Link
+      ref={link}
+      href={routes.home}
+      onClick={onClick}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") tightenWrench(event.currentTarget, "hover");
+      }}
+      className="group relative flex h-11 shrink-0 items-center font-display whitespace-nowrap text-[1.9rem] font-[780] tracking-[-0.032em] [font-variation-settings:'opsz'_32]"
+    >
+      <Wordmark wrenchClass="brand-wrench" />
+      {/* The underline appears on hover and keyboard focus. */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 bottom-1.5 h-[2px] origin-left scale-x-0 bg-accent transition-[scale] duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
+      />
+    </Link>
+  );
+}
 
 /**
  * The bar, the menu it opens and the bottom action bar.
- * One client leaf, Motion only: `useScroll` reads the scroll position without a scroll listener.
+ * `useScroll` reads the scroll position without a scroll listener.
  * The bar carries no link list, so every page is reached through the menu.
  */
 export function NavBar({ categories, support }: { categories: MenuCategory[]; support: MenuLink[] }) {
@@ -135,7 +150,7 @@ export function NavBar({ categories, support }: { categories: MenuCategory[]; su
         <header data-action-bar={actionBar ? "" : undefined} className="fixed inset-x-0 top-0 z-40 h-[var(--header-h)]">
           <m.div aria-hidden style={{ opacity: backdrop, y: reduce ? 0 : slide }} className="nav-blur absolute inset-0 border-b border-line" />
           <div className="relative mx-auto flex h-[var(--header-h)] w-full max-w-page items-center gap-2 px-4 md:px-6">
-            <MarkLink />
+            <MarkLink intro />
             {/* The search sits beside the mark and takes the spare width from 900px, as in the mockup;
                 below that it is an icon at the right with the menu. */}
             <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2 min-[900px]:ml-4">

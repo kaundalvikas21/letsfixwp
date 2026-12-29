@@ -1,8 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Wordmark } from "@/components/Logo";
 import { Reveal } from "@/components/motion";
+import { tightenWrench } from "@/components/motion/wrench";
 
 /**
  * The footer wordmark, re-armed on every navigation.
@@ -25,24 +27,42 @@ import { Reveal } from "@/components/motion";
  * The second half of the fix is in `app/layout.tsx`: the engine's `MutationObserver` watched `#main`
  * only, so a new node in the footer went unnoticed. It now watches the footer as well.
  *
- * The mark itself is `Wordmark`, so the drop in "Fix" scales to this size with the letters. The outer
- * span stays `aria-hidden`, which also silences the component's own `sr-only` name: the footer already
- * names the business a few lines above, and this is the same word set large.
+ * The wrench scales with the letters. The footer already names the business above this decorative copy.
  *
  * This is the only client code in the footer, and it costs almost nothing: `usePathname` is already
  * in the bundle on every route because `StickyCTA` in `SiteShell` uses it.
  */
 export function FooterWordmark() {
   const pathname = usePathname();
+  const mark = useRef<HTMLSpanElement>(null);
+
+  // Use the start of the actual clip animation, including on soft navigations.
+  useEffect(() => {
+    const node = mark.current;
+    if (!node) return;
+    let turn: Animation | undefined;
+    const reveal = () => {
+      turn = tightenWrench(node, "reveal");
+    };
+    node.addEventListener("wordmarkreveal", reveal, { once: true });
+    return () => {
+      node.removeEventListener("wordmarkreveal", reveal);
+      turn?.cancel();
+    };
+  }, [pathname]);
+
   return (
     <Reveal key={pathname} as="div" direction="clip" duration={900} className="mt-12 overflow-hidden md:mt-20">
-      {/* Headroom for the drop, which stands above the cap height and was being cut by the clip box. */}
-      <span aria-hidden className="brand-wordmark pt-[0.12em]">
-        {/* The letters are a 36% mix of `--text`, and the drop was set to match at 40% ember. On this
-            near-black page that much alpha takes the chroma out of it and what rendered was a dull
-            maroon, which is a colour the site does not have. 70% keeps it recognisably the accent
-            while staying under the solid ember of a button. */}
-        <Wordmark dropClass="fill-accent/70" />
+      <span
+        ref={mark}
+        aria-hidden
+        className="brand-wordmark pt-[0.12em]"
+        onPointerEnter={(event) => {
+          if (event.pointerType === "touch" || getComputedStyle(event.currentTarget).opacity === "0") return;
+          tightenWrench(event.currentTarget, "hover");
+        }}
+      >
+        <Wordmark wrenchClass="brand-wrench" />
       </span>
     </Reveal>
   );

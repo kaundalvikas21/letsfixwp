@@ -431,17 +431,11 @@
   white-space: nowrap;
   user-select: none;
 
-  /* **Sized from the string's own measured width, not by eye.** "LetsFixWP" set in Bricolage at
-     800 with -0.04em tracking renders **4.29 times its font size** wide, measured with a Range over
-     the text node. Dividing the available width by 4.4 leaves a little under two percent of slack,
-     so the mark reaches the spine at every width without ever overflowing it. The ceiling is the
-     container's own cap: it stops growing at 1200px while the viewport does not.
-
-     The first version used `15.2vw` picked by eye and filled **71%** of the container at 375, which
-     looked deliberate on a screenshot and was not. A `display: block` span is as wide as its parent
-     whatever its text does, so measuring the element reported a perfect fit and hid the gap; the
-     Range is what measures the letters. */
-  font-size: min(calc((100vw - 2.5rem) / 4.4), 16.6rem);
+  /* The wrench wordmark measures 4.44em. Leave space for both gutters and the back-to-top button. */
+  font-size: min(calc((100vw - 5.5rem) / 4.5), 16rem);
+  @media (width >= 48rem) {
+    font-size: min(calc((100vw - 6.5rem) / 4.5), 16rem);
+  }
 
   /* **Crop the leading, never the letters.** Canvas TextMetrics on this exact face and weight puts
      the ink between 0.105em and 0.845em of a `line-height: 1` box, so a line box carries 0.105em of
@@ -450,10 +444,7 @@
      own and the mark sits tight to the foot of the page at every size, where a fixed height clipped
      the glyphs at desktop and nothing at all at 375.
 
-     The top figure was 0.105em until Task 102, when the dot of the `i` became the ember drop. The
-     drop stands 0.05em taller than the dot it replaced, so the highest ink in the string moved up by
-     that much and the old crop took the tip off it. The number still describes the same thing: the
-     air above the ink. */
+     Keep 0.05em of headroom above the dot of the i for the clip reveal. */
   margin-top: -0.055em;
   margin-bottom: -0.155em;
 

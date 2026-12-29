@@ -9,9 +9,7 @@ import { hasWebGl2 } from "@/lib/webgl";
 /**
  * The mark arriving out of glass, on the 404 page and nowhere else.
  *
- * What it communicates: the fix arriving. The visitor is on the one page whose subject is something
- * broken, and the first thing in the frame is the mark forming out of a droplet and settling. It is the
- * same sentence the drop in the wordmark says, given the room to say it once.
+ * The shader uses the silhouette of the wrench and crossing stroke as one orange mark.
  *
  * **Why this route and not the shared band.** Task 15 refused a shader in `ClosingBand` because that band
  * renders on about 99 routes, and that still holds. This is a single route that renders no closing band,
